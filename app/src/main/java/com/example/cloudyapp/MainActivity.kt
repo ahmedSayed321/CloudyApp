@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.cloudyapp.presentation.view.home.HomeScreen
 import com.example.cloudyapp.ui.theme.CloudyAppTheme
+import com.example.cloudyapp.utilites.SettingsScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -17,7 +18,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             CloudyAppTheme {
-                HomeScreen()
+            SettingsScreen()
+            //HomeScreen()
 
 //            CloudyAppTheme {
 //                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->

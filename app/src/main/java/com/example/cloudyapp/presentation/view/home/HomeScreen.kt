@@ -1,6 +1,4 @@
 package com.example.cloudyapp.presentation.view.home
-
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.rememberScrollState
@@ -25,7 +24,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -34,57 +32,50 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.cloudyapp.WeatherState
+import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
+import com.bumptech.glide.integration.compose.GlideImage
+import com.example.cloudyapp.utilites.AnimatedBackground
+import com.example.cloudyapp.utilites.WeatherState
 import com.example.cloudyapp.data.data_source.remote_data_source.RemoteDataSource
 import com.example.cloudyapp.data.repo.WeatherRepo
 import com.example.cloudyapp.presentation.view_model.home.HomeViewModel
-import com.example.cloudyapp.presentation.view_model.home.HomeViewModelFactory
 import com.example.cloudyapp.ui.theme.CloudyAppTheme
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
+import java.util.Locale
 
 @Composable
 fun HomeScreen(modifier: Modifier = Modifier) {
-    val repo = WeatherRepo(
-        RemoteDataSource()
-    )
-
-    val factory = HomeViewModelFactory(repo)
-
+    val repo = WeatherRepo(RemoteDataSource())
+    val factory = HomeViewModel.HomeViewModelFactory(repo)
     val viewModel: HomeViewModel = viewModel(factory = factory)
 
-    val state by viewModel.state.collectAsState()
+    val weatherState by viewModel.weatherState.collectAsState()
+    val hourlyState by viewModel.hourlyState.collectAsState()
+    val dailyState by viewModel.dailyState.collectAsState()
 
     LaunchedEffect(Unit) {
         viewModel.getCurrentWeather(30.599405, 31.489460)
     }
 
-    when(state){
+    when (weatherState) {
         WeatherState.Loading -> {
             CircularProgressIndicator(color = Color.White)
         }
         is WeatherState.Error -> {
-            Text("Error Went")
+            Text(
+                text = (weatherState as WeatherState.Error).message,
+                color = Color.White
+            )
         }
-        is WeatherState.Success<*> -> {
+        is WeatherState.Success -> {
+            val weatherData = (weatherState as WeatherState.Success).data
+            val hourlyData = if (hourlyState is WeatherState.Success) (hourlyState as WeatherState.Success).data else null
+            val dailyData = if (dailyState is WeatherState.Success) (dailyState as WeatherState.Success).data else null
 
-            val data = (state as WeatherState.Success).data
-
-            Box(
-                modifier = modifier
-                    .fillMaxSize()
-                    .background(
-                        brush = Brush.verticalGradient(
-                            colors = listOf(
-                                Color(0xFF2E1371),
-                                Color(0xFF1F0A4E),
-                                Color(0xFF2A5470),
-                                Color(0xFF3D7B8C)
-                            )
-                        )
-                    )
-            ) {
+            AnimatedBackground {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -100,13 +91,13 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                     ) {
                         Column {
                             Text(
-                                text = data.weather.firstOrNull()?.description ?: "",
+                                text = weatherData.weather.firstOrNull()?.description ?: "",
                                 color = Color.White,
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Normal
                             )
                             Text(
-                                text = "Feels like ${data.main.feelsLike.toInt()}°",
+                                text = "Feels like ${weatherData.main.feelsLike.toInt()}°",
                                 color = Color.White.copy(alpha = 0.7f),
                                 fontSize = 14.sp
                             )
@@ -117,11 +108,10 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                                 text = "Today",
                                 color = Color.White,
                                 fontSize = 18.sp,
-
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                text = formatDateFromTimestamp(data.dt, data.timezone),
+                                text = formatDateFromTimestamp(weatherData.dt, weatherData.timezone),
                                 color = Color.White.copy(alpha = 0.7f),
                                 fontSize = 14.sp
                             )
@@ -138,14 +128,14 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
-                                text = data.sys.country,
+                                text = weatherData.name,
                                 color = Color.White,
                                 fontSize = 28.sp,
                                 fontWeight = FontWeight.Medium
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "${data.main.temp.toInt()}°",
+                                text = "${weatherData.main.temp.toInt()}°",
                                 color = Color.White,
                                 fontSize = 96.sp,
                                 fontWeight = FontWeight.Light
@@ -156,7 +146,7 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                     Spacer(modifier = Modifier.height(24.dp))
 
                     Text(
-                        text = "7-Days Forecasts",
+                        text = "24-Hours Forecasts",
                         color = Color.White,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -166,17 +156,55 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                             .padding(bottom = 16.dp)
                     )
 
-                    LazyRow(
+                    hourlyData?.let { hd ->
+                        LazyRow(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            items(hd.list.size) { item ->
+                                ForecastCard(
+                                    temperature = "${hd.list[item].main.temp.toInt()}°",
+                                    iconCode = hd.list[item].weather.firstOrNull()?.icon ?: "",
+                                    day = formatTimeFromTimestamp(hd.list[item].dt, hd.city.timezone),
+                                    wind = hourlyData.list[item].weather[0].main,
+                                    isSelected = true
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(32.dp))
+
+                    Text(
+                        text = "Week Forecasts",
+                        color = Color.White,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        items(10){item ->
-                            ForecastCard("19°C", " ☁️ ❄️", "Mon", isSelected = true)
+                            .padding(bottom = 16.dp)
+                    )
 
+                    dailyData?.let { daily ->
+                        LazyRow(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            items(daily.list.size) { item ->
+                                ForecastCard(
+                                    temperature = "${daily.list[item].temp.day.toInt()}°",
+                                    iconCode = daily.list[item].weather.firstOrNull()?.icon ?: "",
+                                    day = getShortDayFromTimestamp(daily.list[item].dt, daily.city.timezone),
+                                    wind = daily.list[item].weather[0].main ,
+                                    isSelected = true
+                                )
+                            }
                         }
-
                     }
 
                     Spacer(modifier = Modifier.height(32.dp))
@@ -207,26 +235,24 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                             ) {
                                 DetailItem(
                                     label = "Sunset",
-                                    value =  formatTimeFromTimestamp(data.sys.sunset, data.timezone),
+                                    value = formatTimeFromTimestamp(weatherData.sys.sunset, weatherData.timezone),
                                     unit = "",
                                     modifier = Modifier.weight(1f),
                                     fontSize = 16.sp
                                 )
                                 DetailItem(
                                     label = "Sunrise",
-                                    value = formatTimeFromTimestamp(data.sys.sunrise, data.timezone),
+                                    value = formatTimeFromTimestamp(weatherData.sys.sunrise, weatherData.timezone),
                                     unit = "",
                                     modifier = Modifier.weight(1f),
                                     fontSize = 16.sp
-
                                 )
                                 DetailItem(
                                     label = "Speed",
-                                    value = data.wind.speed.toString(),
+                                    value = weatherData.wind.speed.toString(),
                                     unit = "m/s",
                                     modifier = Modifier.weight(0.7f),
                                     fontSize = 16.sp
-
                                 )
                             }
 
@@ -238,22 +264,21 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                             ) {
                                 DetailItem(
                                     label = "Humidity",
-                                    value = data.main.humidity.toString(),
+                                    value = weatherData.main.humidity.toString(),
                                     unit = "%",
                                     modifier = Modifier.weight(1f),
                                     fontSize = 16.sp
                                 )
-
                                 DetailItem(
                                     label = "Cloud",
-                                    value = data.clouds.all.toString(),
+                                    value = weatherData.clouds.all.toString(),
                                     unit = "%",
                                     modifier = Modifier.weight(1f),
                                     fontSize = 16.sp
                                 )
                                 DetailItem(
                                     label = "Pressure",
-                                    value = data.main.pressure.toString(),
+                                    value = weatherData.main.pressure.toString(),
                                     unit = "hpa",
                                     modifier = Modifier.weight(1f),
                                     fontSize = 16.sp
@@ -262,21 +287,25 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(80.dp))
+                    Spacer(modifier = Modifier.height(50.dp))
                 }
             }
         }
     }
 }
 
+@OptIn(ExperimentalGlideComposeApi::class)
 @Composable
 fun ForecastCard(
     temperature: String,
-    emoji: String,
+    iconCode: String,
+    wind:String,
     day: String,
     isSelected: Boolean,
     modifier: Modifier = Modifier
 ) {
+    val imageUrl = "https://openweathermap.org/img/wn/$iconCode@2x.png"
+
     Card(
         modifier = modifier
             .width(72.dp)
@@ -302,14 +331,21 @@ fun ForecastCard(
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold
             )
+            GlideImage(
+                model = imageUrl,
+                contentDescription = "Weather Icon",
+                modifier = Modifier.size(40.dp)
+            )
             Text(
-                text = emoji,
-                fontSize = 32.sp
+                text = wind,
+                color = Color.White,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Normal
             )
             Text(
                 text = day,
                 color = Color.White,
-                fontSize = 14.sp,
+                fontSize = 10.sp,
                 fontWeight = FontWeight.Normal
             )
         }
@@ -322,7 +358,7 @@ fun DetailItem(
     value: String,
     unit: String,
     modifier: Modifier = Modifier,
-    fontSize : TextUnit
+    fontSize: TextUnit
 ) {
     Column(
         modifier = modifier,
@@ -365,8 +401,6 @@ fun HomeScreenPreview() {
     }
 }
 
-
-
 fun formatTimeFromTimestamp(timestamp: Long, timezone: Int): String {
     val instant = Instant.ofEpochSecond(timestamp)
     val zone = ZoneOffset.ofTotalSeconds(timezone)
@@ -380,3 +414,14 @@ fun formatDateFromTimestamp(timestamp: Long, timezone: Int): String {
     val formatter = DateTimeFormatter.ofPattern("EEE, dd MMM")
     return formatter.format(instant.atZone(zone))
 }
+
+fun getShortDayFromTimestamp(timestamp: Long, timezone: Int): String {
+    val instant = Instant.ofEpochSecond(timestamp)
+    val zone = ZoneOffset.ofTotalSeconds(timezone)
+    val dayOfWeek = instant.atZone(zone).dayOfWeek
+    return dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
+}
+
+
+
+
