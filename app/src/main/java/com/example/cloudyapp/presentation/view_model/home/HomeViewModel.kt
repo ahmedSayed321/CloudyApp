@@ -1,9 +1,11 @@
 package com.example.cloudyapp.presentation.view_model.home
 
+import DailyForecastResponse
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.example.cloudyapp.WeatherState
+import com.example.cloudyapp.utilites.WeatherState
+import com.example.cloudyapp.data.model.HourlyForecastResponse
 import com.example.cloudyapp.data.model.WeatherResponse
 import com.example.cloudyapp.data.repo.WeatherRepo
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,32 +17,78 @@ class HomeViewModel(private val weatherRepo: WeatherRepo) : ViewModel(){
 
 
 
-    private val _state = MutableStateFlow<WeatherState<WeatherResponse>>(WeatherState.Loading)
+    private val _weatherState = MutableStateFlow<WeatherState<WeatherResponse>>(WeatherState.Loading)
+    val weatherState : StateFlow<WeatherState<WeatherResponse>> = _weatherState.asStateFlow()
 
-    val state : StateFlow<WeatherState<WeatherResponse>> = _state.asStateFlow()
+
+    private val _hourlyState = MutableStateFlow<WeatherState<HourlyForecastResponse>>(WeatherState.Loading)
+    val hourlyState : StateFlow<WeatherState<HourlyForecastResponse>> = _hourlyState.asStateFlow()
+
+    private val _dailyState = MutableStateFlow<WeatherState<DailyForecastResponse>>(WeatherState.Loading)
+    val dailyState : StateFlow<WeatherState<DailyForecastResponse>> = _dailyState.asStateFlow()
 
     fun getCurrentWeather(lat: Double,lon: Double){
 
         viewModelScope.launch{
 
-            _state.value = WeatherState.Loading
+            val current = launch {
+                _weatherState.value = WeatherState.Loading
 
-            try {
-                val response = weatherRepo.getCurrentWeather(lat,lon)
-                if (response.isSuccessful) {
-                response.body()?.let {
-                    _state.value = WeatherState.Success(it)
-                } ?: run {
-                    _state.value =
-                        WeatherState.Error("Empty response body")
-                }}else{
-                    _state.value = WeatherState.Error("Error Something went wrong : ${response.code()}")
+                try {
+                    val response = weatherRepo.getCurrentWeather(lat,lon)
+                    if (response.isSuccessful) {
+                        response.body()?.let {
+                            _weatherState.value = WeatherState.Success(it)
+                        } ?: run {
+                            _weatherState.value =
+                                WeatherState.Error("Empty response body")
+                        }}else{
+                        _weatherState.value = WeatherState.Error("Error Something went wrong : ${response.code()}")
+
+                    }
+                }catch (e: Exception){
+                    _weatherState.value = WeatherState.Error(e.message.toString())
 
                 }
-            }catch (e: Exception){
-                _state.value = WeatherState.Error(e.message.toString())
-
             }
+
+            current.join()
+
+
+            val cityName = when(val state = _weatherState.value) {
+                is WeatherState.Success -> state.data.name
+                else -> return@launch
+            }
+
+            val hourly = launch {
+                _hourlyState.value = WeatherState.Loading
+
+                val response = weatherRepo.getCurrentHourlyWeather(cityName)
+
+                if (response.isSuccessful){
+                    val data = response.body()
+                    if(data != null) {
+                        _hourlyState.value = WeatherState.Success(data)
+                    }
+                }else{
+                    _hourlyState.value = WeatherState.Error(response.code().toString())
+                }
+            }
+
+            var daily = launch {
+                _dailyState.value = WeatherState.Loading
+
+                val response = weatherRepo.getCurrentDailyWeather(cityName)
+
+                if (response.isSuccessful){
+                    val data = response.body()
+                    if(data != null) {
+                        _dailyState.value = WeatherState.Success(data)
+                    }
+                }else{
+                    _dailyState.value = WeatherState.Error(response.code().toString())
+                }
+
 
 
         }
@@ -60,4 +108,5 @@ class HomeViewModelFactory(
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }
+}
 }

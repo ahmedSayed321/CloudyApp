@@ -1,5 +1,4 @@
-package com.example.cloudyapp
-
+package com.example.cloudyapp.utilites
 
 sealed class WeatherState<out T> {
 

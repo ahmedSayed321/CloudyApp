@@ -1,5 +1,7 @@
 package com.example.cloudyapp.data.data_source.remote_data_source
 
+import DailyForecastResponse
+import com.example.cloudyapp.data.model.HourlyForecastResponse
 import com.example.cloudyapp.data.model.WeatherResponse
 import com.example.cloudyapp.data.network.RetrofitHelper
 import retrofit2.Response
@@ -8,8 +10,15 @@ class RemoteDataSource {
 
 
     suspend fun getCurrentWeather(lat: Double,lon: Double): Response<WeatherResponse>{
-
         return RetrofitHelper.retrofitService.getCurrentWeather(lat,lon)
+    }
+
+    suspend fun getCurrentHourlyWeather(q: String): Response<HourlyForecastResponse>{
+        return RetrofitHelper.retrofitService.getHourlyWeather(country = q)
+    }
+
+    suspend fun getCurrentDailyWeather(q: String): Response<DailyForecastResponse>{
+        return RetrofitHelper.retrofitService.getDailyWeather(country = q)
     }
 
 
