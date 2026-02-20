@@ -5,7 +5,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -18,9 +22,19 @@ import com.example.cloudyapp.R
 import com.example.cloudyapp.ui.theme.CloudyAppTheme
 import com.example.cloudyapp.ui.theme.DarkYellow
 import com.example.cloudyapp.ui.theme.Poppins
+import kotlinx.coroutines.delay
 
 @Composable
-fun SplashScreen(modifier: Modifier = Modifier) {
+fun SplashScreen(modifier: Modifier = Modifier,onNavigateToHome: () -> Unit = {}) {
+
+    var isVisible by remember { mutableStateOf(false) }
+    LaunchedEffect (Unit){
+        delay(3000)
+        isVisible = true
+        onNavigateToHome()
+        //delay(2000)
+
+    }
 
     Column(
         modifier = Modifier
