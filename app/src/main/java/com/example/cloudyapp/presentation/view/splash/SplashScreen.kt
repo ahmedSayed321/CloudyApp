@@ -27,13 +27,9 @@ import kotlinx.coroutines.delay
 @Composable
 fun SplashScreen(modifier: Modifier = Modifier,onNavigateToHome: () -> Unit = {}) {
 
-    var isVisible by remember { mutableStateOf(false) }
     LaunchedEffect (Unit){
         delay(3000)
-        isVisible = true
         onNavigateToHome()
-        //delay(2000)
-
     }
 
     Column(

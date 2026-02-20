@@ -25,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -34,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
 import com.bumptech.glide.integration.compose.GlideImage
+import com.example.cloudyapp.data.data_source.pref.LocationPrefs
 import com.example.cloudyapp.utilites.AnimatedBackground
 import com.example.cloudyapp.utilites.WeatherState
 import com.example.cloudyapp.data.data_source.remote_data_source.RemoteDataSource
@@ -48,6 +50,7 @@ import java.util.Locale
 
 @Composable
 fun HomeScreen(modifier: Modifier = Modifier) {
+    val localCont = LocalContext.current
     val repo = WeatherRepo(RemoteDataSource())
     val factory = HomeViewModel.HomeViewModelFactory(repo)
     val viewModel: HomeViewModel = viewModel(factory = factory)
@@ -56,8 +59,16 @@ fun HomeScreen(modifier: Modifier = Modifier) {
     val hourlyState by viewModel.hourlyState.collectAsState()
     val dailyState by viewModel.dailyState.collectAsState()
 
+     val lat = LocationPrefs.getLat(localCont)
+     val lon = LocationPrefs.getLon(localCont)
+
+
     LaunchedEffect(Unit) {
-        viewModel.getCurrentWeather(30.599405, 31.489460)
+        if (lat != null && lon != null) {
+            viewModel.getCurrentWeather(lat, lon)
+        }else{
+         viewModel.getCurrentWeather(30.599405, 31.489460)
+        }
     }
 
     when (weatherState) {

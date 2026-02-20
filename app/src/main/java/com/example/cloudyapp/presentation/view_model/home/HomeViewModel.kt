@@ -1,9 +1,12 @@
 package com.example.cloudyapp.presentation.view_model.home
 
 import DailyForecastResponse
+import android.content.Context
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.example.cloudyapp.data.data_source.pref.LocationPrefs
 import com.example.cloudyapp.utilites.WeatherState
 import com.example.cloudyapp.data.model.HourlyForecastResponse
 import com.example.cloudyapp.data.model.WeatherResponse
@@ -14,6 +17,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class HomeViewModel(private val weatherRepo: WeatherRepo) : ViewModel(){
+
+
 
 
 
@@ -35,7 +40,13 @@ class HomeViewModel(private val weatherRepo: WeatherRepo) : ViewModel(){
                 _weatherState.value = WeatherState.Loading
 
                 try {
+                    _weatherState.value = WeatherState.Loading
                     val response = weatherRepo.getCurrentWeather(lat,lon)
+
+                    if (lat != null && lon != null) {
+
+                    }
+
                     if (response.isSuccessful) {
                         response.body()?.let {
                             _weatherState.value = WeatherState.Success(it)
@@ -99,7 +110,8 @@ class HomeViewModel(private val weatherRepo: WeatherRepo) : ViewModel(){
 }
 
 class HomeViewModelFactory(
-    private val repo: WeatherRepo
+    private val repo: WeatherRepo,
+
 ) : ViewModelProvider.Factory {
 
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
