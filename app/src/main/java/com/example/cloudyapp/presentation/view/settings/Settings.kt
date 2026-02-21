@@ -1,6 +1,10 @@
 package com.example.cloudyapp.utilites
+
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,22 +32,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.cloudyapp.R
+import com.example.cloudyapp.ui.settings.SettingsViewModel
 import com.example.cloudyapp.ui.theme.Poppins
 
 private val CardBackground = Color(0xFF1E2A5E)
 private val SelectedRadio  = Color(0xFF00C2FF)
 private val TextPrimary    = Color.White
 private val TextSecondary  = Color(0xFFB0BEC5)
-
-//private data class SettingSection(
-//    val iconRes: Int,
-//    val title: String,
-//    val options: List<String>,
-//    val selectedIndex: Int
-//)
 
 @Composable
 fun SettingsScreen(modifier: Modifier = Modifier) {
@@ -52,6 +52,8 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
     var temperatureIndex  by remember { mutableStateOf(1) }
     var locationIndex     by remember { mutableStateOf(1) }
     var windIndex         by remember { mutableStateOf(1) }
+
+    val viewModel: SettingsViewModel = viewModel()
 
     AnimatedBackground(modifier = modifier) {
         Column(
@@ -65,10 +67,13 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
 
             SettingCard(
                 iconRes  = R.drawable.globe,
-                title    = "language",
+                title    = "Language",
                 options  = listOf("Arabic", "English"),
                 selected = languageIndex,
-                onSelect = { languageIndex = it }
+                onSelect = { languageIndex = it
+                    viewModel.updateLanguage(if (it == 0) "ar" else "en")
+
+                }
             )
 
             SettingCard(
@@ -76,7 +81,10 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 title    = "Temperature Unit",
                 options  = listOf("Celsius (°C)", "Kelvin (K)"),
                 selected = temperatureIndex,
-                onSelect = { temperatureIndex = it }
+                onSelect = { temperatureIndex = it
+                    viewModel.updateTemperature(if (it == 0) "Celsius" else "Kelvin")
+                    Log.i("SettingsScreen", "Temp: $it")
+                }
             )
 
             SettingCard(
@@ -84,7 +92,9 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 title    = "Location Determination",
                 options  = listOf("GPS", "Map"),
                 selected = locationIndex,
-                onSelect = { locationIndex = it }
+                onSelect = { locationIndex = it
+                    Log.i("SettingsScreen", "Location: $it")
+                }
             )
 
             SettingCard(
@@ -92,7 +102,10 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 title    = "Wind Speed Unit",
                 options  = listOf("Meter / Second", "Mile / Hour"),
                 selected = windIndex,
-                onSelect = { windIndex = it }
+                onSelect = { windIndex = it
+                    viewModel.updateWind(if (it == 0) "metric" else "imperial")
+                    Log.i("SettingsScreen", "Wind: $it")
+                }
             )
         }
     }
@@ -118,31 +131,31 @@ private fun SettingCard(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                painter           = painterResource(id = iconRes),
+                painter = painterResource(id = iconRes),
                 contentDescription = null,
-                tint              = TextPrimary,
-                modifier          = Modifier.size(22.dp)
+                tint = TextPrimary,
+                modifier = Modifier.size(22.dp)
             )
             Spacer(Modifier.width(8.dp))
             Text(
-                text       = title,
-                color      = TextPrimary,
+                text = title,
+                color = TextPrimary,
                 fontFamily = Poppins,
                 fontWeight = FontWeight.SemiBold,
-                fontSize   = 15.sp
+                fontSize = 15.sp
             )
         }
 
         Row(
-            modifier            = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment   = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically
         ) {
             options.forEachIndexed { index, label ->
                 RadioOption(
-                    label      = label,
+                    label = label,
                     isSelected = index == selected,
-                    onClick    = { onSelect(index) }
+                    onClick = { onSelect(index) }
                 )
             }
         }
@@ -157,15 +170,17 @@ private fun RadioOption(
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier          = Modifier
+        modifier = Modifier
             .padding(end = 4.dp)
-            .then(
-                Modifier // clickable without ripple to keep it clean
-                    .padding(0.dp)
-            )
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null
+            ) {
+                onClick()
+            }
     ) {
         Box(
-            modifier      = Modifier
+            modifier = Modifier
                 .size(18.dp)
                 .border(
                     width = 2.dp,
@@ -178,7 +193,10 @@ private fun RadioOption(
                 Box(
                     modifier = Modifier
                         .size(10.dp)
-                        .background(color = SelectedRadio, shape = CircleShape)
+                        .background(
+                            color = SelectedRadio,
+                            shape = CircleShape
+                        )
                 )
             }
         }
@@ -186,11 +204,18 @@ private fun RadioOption(
         Spacer(Modifier.width(6.dp))
 
         Text(
-            text       = label,
-            color      = TextPrimary,
+            text = label,
+            color = TextPrimary,
             fontFamily = Poppins,
-            fontSize   = 13.sp,
+            fontSize = 13.sp,
             fontWeight = if (isSelected) FontWeight.Medium else FontWeight.Normal
         )
     }
+}
+
+@Composable
+@Preview
+
+fun SettingsScreenPreview() {
+    SettingsScreen()
 }
