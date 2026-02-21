@@ -35,11 +35,11 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
 import com.bumptech.glide.integration.compose.GlideImage
-import com.example.cloudyapp.data.data_source.pref.LocationPrefs
+import com.example.cloudyapp.data.data_source.pref.LocalPrefsData
 import com.example.cloudyapp.utilites.AnimatedBackground
 import com.example.cloudyapp.utilites.WeatherState
 import com.example.cloudyapp.data.data_source.remote_data_source.RemoteDataSource
-import com.example.cloudyapp.data.repo.WeatherRepo
+import com.example.cloudyapp.data.repo.RemoteWeatherRepo
 import com.example.cloudyapp.presentation.view_model.home.HomeViewModel
 import com.example.cloudyapp.ui.theme.CloudyAppTheme
 import java.time.Instant
@@ -51,16 +51,16 @@ import java.util.Locale
 @Composable
 fun HomeScreen(modifier: Modifier = Modifier) {
     val localCont = LocalContext.current
-    val repo = WeatherRepo(RemoteDataSource())
-    val factory = HomeViewModel.HomeViewModelFactory(repo)
+    val repo = RemoteWeatherRepo(RemoteDataSource())
+    val factory = HomeViewModel.HomeViewModelFactory(repo,localCont)
     val viewModel: HomeViewModel = viewModel(factory = factory)
 
     val weatherState by viewModel.weatherState.collectAsState()
     val hourlyState by viewModel.hourlyState.collectAsState()
     val dailyState by viewModel.dailyState.collectAsState()
 
-     val lat = LocationPrefs.getLat(localCont)
-     val lon = LocationPrefs.getLon(localCont)
+     val lat = LocalPrefsData.getLat(localCont)
+     val lon = LocalPrefsData.getLon(localCont)
 
 
     LaunchedEffect(Unit) {
@@ -179,7 +179,7 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                                     temperature = "${hd.list[item].main.temp.toInt()}°",
                                     iconCode = hd.list[item].weather.firstOrNull()?.icon ?: "",
                                     day = formatTimeFromTimestamp(hd.list[item].dt, hd.city.timezone),
-                                    wind = hourlyData.list[item].weather[0].main,
+                                    wind = hourlyData.list[item].weather[0].description,
                                     isSelected = true
                                 )
                             }
@@ -211,7 +211,7 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                                     temperature = "${daily.list[item].temp.day.toInt()}°",
                                     iconCode = daily.list[item].weather.firstOrNull()?.icon ?: "",
                                     day = getShortDayFromTimestamp(daily.list[item].dt, daily.city.timezone),
-                                    wind = daily.list[item].weather[0].main ,
+                                    wind = daily.list[item].weather[0].description ,
                                     isSelected = true
                                 )
                             }

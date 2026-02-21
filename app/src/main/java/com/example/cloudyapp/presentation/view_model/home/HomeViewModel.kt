@@ -2,24 +2,26 @@ package com.example.cloudyapp.presentation.view_model.home
 
 import DailyForecastResponse
 import android.content.Context
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.example.cloudyapp.data.data_source.pref.LocationPrefs
 import com.example.cloudyapp.utilites.WeatherState
 import com.example.cloudyapp.data.model.HourlyForecastResponse
 import com.example.cloudyapp.data.model.WeatherResponse
-import com.example.cloudyapp.data.repo.WeatherRepo
+import com.example.cloudyapp.data.repo.LocalWeatherRepo
+import com.example.cloudyapp.data.repo.RemoteWeatherRepo
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class HomeViewModel(private val weatherRepo: WeatherRepo) : ViewModel(){
+class HomeViewModel(private val remoteWeatherRepo: RemoteWeatherRepo,context: Context) : ViewModel(){
 
 
+    private val localRepo : LocalWeatherRepo = LocalWeatherRepo(context)
 
+    val language = localRepo.getLanguage()
+    val units = localRepo.getTemperature()
 
 
     private val _weatherState = MutableStateFlow<WeatherState<WeatherResponse>>(WeatherState.Loading)
@@ -41,7 +43,7 @@ class HomeViewModel(private val weatherRepo: WeatherRepo) : ViewModel(){
 
                 try {
                     _weatherState.value = WeatherState.Loading
-                    val response = weatherRepo.getCurrentWeather(lat,lon)
+                    val response = remoteWeatherRepo.getCurrentWeather(lat,lon, lang = language, units = units)
 
                     if (lat != null && lon != null) {
 
@@ -74,7 +76,7 @@ class HomeViewModel(private val weatherRepo: WeatherRepo) : ViewModel(){
             val hourly = launch {
                 _hourlyState.value = WeatherState.Loading
 
-                val response = weatherRepo.getCurrentHourlyWeather(cityName)
+                val response = remoteWeatherRepo.getCurrentHourlyWeather(cityName, lang = language, units = units)
 
                 if (response.isSuccessful){
                     val data = response.body()
@@ -89,7 +91,7 @@ class HomeViewModel(private val weatherRepo: WeatherRepo) : ViewModel(){
             var daily = launch {
                 _dailyState.value = WeatherState.Loading
 
-                val response = weatherRepo.getCurrentDailyWeather(cityName)
+                val response = remoteWeatherRepo.getCurrentDailyWeather(cityName, lang = language, units = units)
 
                 if (response.isSuccessful){
                     val data = response.body()
@@ -110,13 +112,13 @@ class HomeViewModel(private val weatherRepo: WeatherRepo) : ViewModel(){
 }
 
 class HomeViewModelFactory(
-    private val repo: WeatherRepo,
-
-) : ViewModelProvider.Factory {
+    private val repo: RemoteWeatherRepo,
+    private val context: Context
+    ) : ViewModelProvider.Factory {
 
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(HomeViewModel::class.java)) {
-            return HomeViewModel(repo) as T
+            return HomeViewModel(repo, context) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }

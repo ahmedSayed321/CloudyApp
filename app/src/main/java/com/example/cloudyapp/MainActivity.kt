@@ -29,7 +29,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.example.cloudyapp.data.data_source.pref.LocationPrefs
+import com.example.cloudyapp.data.data_source.pref.LocalPrefsData
 import com.example.cloudyapp.presentation.map.MapScreen
 import com.example.cloudyapp.presentation.navigation.BottomNavigationBar
 import com.example.cloudyapp.presentation.navigation.RouteScreen
@@ -73,14 +73,17 @@ class MainActivity : ComponentActivity() {
                             var permissionGranted by remember { mutableStateOf(false) }
                             val context = LocalContext.current
 
+
                             LocationPermissionGate(
                                 onPermissionGranted = {
                                     checkAndEnableLocation(context) {
                                         fetchCurrentLocation(context) { latLng ->
-                                            LocationPrefs.saveLocation(context, latLng.latitude, latLng.longitude)
+                                            LocalPrefsData.saveLocation(context, latLng.latitude, latLng.longitude)
                                             permissionGranted = true
                                         }
+
                                     }
+
                                 },
                                 onPermissionDenied = {
                                     Toast.makeText(context, "Location permission is required", Toast.LENGTH_LONG).show()
@@ -98,44 +101,13 @@ class MainActivity : ComponentActivity() {
                             }
                         }
 
-
-//                        composable<RouteScreen.Splash> {
-//                            SplashScreen(
-//                                modifier = Modifier.padding(innerPadding),
-//                                onNavigateToHome = {
-//                                    //navController.navigate(RouteScreen.Permission)
-//                                    navController.navigate(RouteScreen.Home) {
-//                                        popUpTo(RouteScreen.Splash) { inclusive = true }
-//                                    }
-//                                }
-//                            )
-//                        }
-
-
-
-
-//                        composable<RouteScreen.Map> {
-//                            val mapViewModel: MapPickerViewModel = viewModel(
-//                                factory = MapPickerViewModelFactory(repository)
-//                            )
-//                            MapPickerScreen(
-//                                nav = navController,
-//                                viewModel = mapViewModel,
-//                                initialLocation = LatLng(30.0444, 31.2357),
-//                                showInitialMarker = true,
-//                                onLocationSelected = { _, _ ->
-//                                    navController.popBackStack()
-//                                }
-//                            )
-//                        }
-
                         composable<RouteScreen.Map> {
                             MapScreen(
                                 onLocationSelected = { latLng ->
                                     Log.d("MAP", "Lat: ${latLng.latitude}")
                                     Log.d("MAP", "Lon: ${latLng.longitude}")
 
-                                    LocationPrefs.saveLocation(
+                                    LocalPrefsData.saveLocation(
                                         context = context,
                                         lat = latLng.latitude,
                                         lon = latLng.longitude
@@ -198,20 +170,6 @@ fun GreetingPreview() {
     }
 }
 
-fun getCurrentLocation(context: Context, onLocationFetched: (LatLng) -> Unit) {
-    val fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
-    try {
-        fusedLocationClient.lastLocation.addOnSuccessListener { location ->
-            if (location != null) {
-                onLocationFetched(LatLng(location.latitude, location.longitude))
-            } else {
-                Toast.makeText(context, "Unable to get location", Toast.LENGTH_SHORT).show()
-            }
-        }
-    } catch (e: SecurityException) {
-        e.printStackTrace()
-    }
-}
 
 @SuppressLint("MissingPermission")
 fun fetchCurrentLocation(context: Context, onLocationFetched: (LatLng) -> Unit) {
@@ -228,24 +186,13 @@ fun fetchCurrentLocation(context: Context, onLocationFetched: (LatLng) -> Unit) 
         }
     }
 }
-//fun checkAndEnableLocation(context: Context) {
-//    val locationManager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
-//    val isGpsEnabled = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
-//
-//    if (!isGpsEnabled) {
-//        val intent = Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)
-//        context.startActivity(intent)
-//    }
-//}
+
 
 fun checkAndEnableLocation(context: Context, onGpsEnabled: () -> Unit) {
     val locationManager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
     if (!locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
         val intent = Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)
         context.startActivity(intent)
-
-        // هنا نقدر نعمل حاجة بسيطة: المستخدم لازم يرجع للتطبيق
-        // وهنجرب fetchLocation تاني عند PermissionGranted
     } else {
         onGpsEnabled()
     }

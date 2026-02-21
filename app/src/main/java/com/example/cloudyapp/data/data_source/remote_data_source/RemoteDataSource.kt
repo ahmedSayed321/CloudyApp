@@ -9,16 +9,17 @@ import retrofit2.Response
 class RemoteDataSource {
 
 
-    suspend fun getCurrentWeather(lat: Double,lon: Double): Response<WeatherResponse>{
-        return RetrofitHelper.retrofitService.getCurrentWeather(lat,lon)
+
+    suspend fun getCurrentWeather(lat: Double,lon: Double,lang: String,units: String): Response<WeatherResponse>{
+        return RetrofitHelper.retrofitService.getCurrentWeather(lat,lon, lang = lang, units = units)
     }
 
-    suspend fun getCurrentHourlyWeather(q: String): Response<HourlyForecastResponse>{
-        return RetrofitHelper.retrofitService.getHourlyWeather(country = q)
+    suspend fun getCurrentHourlyWeather(q: String,lang: String,units: String): Response<HourlyForecastResponse>{
+        return RetrofitHelper.retrofitService.getHourlyWeather(country = q, lang = lang, units = units)
     }
 
-    suspend fun getCurrentDailyWeather(q: String): Response<DailyForecastResponse>{
-        return RetrofitHelper.retrofitService.getDailyWeather(country = q)
+    suspend fun getCurrentDailyWeather(q: String,lang: String,units: String): Response<DailyForecastResponse>{
+        return RetrofitHelper.retrofitService.getDailyWeather(country = q, lang = lang,units = units)
     }
 
 
