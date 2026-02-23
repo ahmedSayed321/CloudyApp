@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">غائم</string>
+    <string name="settings">الإعدادات</string>
+    <string name="weather_home">الطقس</string>
+    <string name="alarms">التنبيهات</string>
+    <string name="favourites">المفضلة</string>
+    <string name="language">اللغة</string>
+    <string name="temperature_unit">وحدة قياس الحرارة</string>
+    <string name="location_determination">الموقع</string>
+    <string name="wind_speed">سرعه الرياح</string>
+    <string name="arabic">العربية</string>
+    <string name="english">الانجليزية</string>
+    <string name="today">اليوم</string>
+    <string name="feels_like">درجة الحرارة المحسوسة</string>
+    <string name="hour_forecast">درجه الحرارة خلال اليوم</string>
+    <string name="week_forecast">درجه الحرارة خلال الاسبوع</string>
+    <string name="daily_details">تفاصيل اضافيه للطقس</string>
+    <string name="sunrise">الشروق</string>
+    <string name="sunset">الغروب</string>
+    <string name="pressure">الضغط</string>
+    <string name="humidity">الغيوم</string>
+    <string name="cloud">الرطوبة</string>
+    <string name="speed">سرعه الرياح</string>
+    <string name="am">ص</string>
+    <string name="pm">م</string>
+    <string name="metric_measure">م/ث</string>
+    <string name="celsius_measure">م/ث</string>
+    <string name="fahrenheit_measure">ميل/س</string>
+    <string name="unit_celsius">سيلسيوس (°م)</string>
+    <string name="unit_kelvin">كلفن (ك)</string>
+    <string name="unit_fahrenheit">فهرنهايت (°ف)</string>
+    <string name="speed_unit_m_s">م/ث</string>
+    <string name="pressure_unit_hpa">باسكال</string>
+</resources>

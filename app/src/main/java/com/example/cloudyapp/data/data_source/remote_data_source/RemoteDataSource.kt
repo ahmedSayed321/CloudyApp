@@ -1,6 +1,6 @@
 package com.example.cloudyapp.data.data_source.remote_data_source
 
-import DailyForecastResponse
+import com.example.cloudyapp.data.model.DailyForecastResponse
 import com.example.cloudyapp.data.model.HourlyForecastResponse
 import com.example.cloudyapp.data.model.WeatherResponse
 import com.example.cloudyapp.data.network.RetrofitHelper

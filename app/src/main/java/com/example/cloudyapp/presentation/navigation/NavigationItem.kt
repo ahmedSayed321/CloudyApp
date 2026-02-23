@@ -1,32 +1,33 @@
 package com.example.cloudyapp.presentation.navigation
 
+import android.content.Context
 import com.example.cloudyapp.R
 
 data class NavigationItem(
     val title: String,
     val icon: Int,
-    val route: RouteScreen
+    val route: String
 )
 
-val navigationItems = listOf(
+fun navigationItems(context: Context) = listOf(
     NavigationItem(
-        title = "Weather",
+        title = context.getString(R.string.weather_home),
         icon = R.drawable.home,
-        route = RouteScreen.Home
+        route = RouteScreen.Home.route
     ),
     NavigationItem(
-        title = "Favorite",
+        title = context.getString(R.string.favourites),
         icon = R.drawable.heart,
-        route = RouteScreen.Favorite
+        route = RouteScreen.Favorite.route
     ),
     NavigationItem(
-        title = "Alarms",
+        title = context.getString(R.string.alarms),
         icon = R.drawable.alarm,
-        route = RouteScreen.Alarms
+        route = RouteScreen.Alarms.route
     ),
     NavigationItem(
-        title = "Setting",
+        title = context.getString(R.string.settings),
         icon = R.drawable.setting,
-        route = RouteScreen.Settings
+        route = RouteScreen.Settings.route
     )
 )

@@ -1,3 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Cloudy App</string>
+    <string name="app_name">Cloudy</string>
+    <string name="settings">Settings</string>
+    <string name="weather_home">Weather</string>
+    <string name="alarms">Alarms</string>
+    <string name="favourites">Favourites</string>
+    <string name="language">Language</string>
+    <string name="temperature_unit">Temperature Unit</string>
+    <string name="location_determination">Location Determination</string>
+    <string name="wind_speed">Wind Speed Unit</string>
+    <string name="arabic">Arabic</string>
+    <string name="english">English</string>
+    <string name="today">Today</string>
+    <string name="feels_like">Feels like</string>
+    <string name="hour_forecast">Day hours Forecasts </string>
+    <string name="week_forecast">Week Forecasts</string>
+    <string name="daily_details">Daily Details</string>
+    <string name="sunrise">Sunrise</string>
+    <string name="sunset">Sunset</string>
+    <string name="pressure">Pressure</string>
+    <string name="humidity">Cloud</string>
+    <string name="cloud">Humidity</string>
+    <string name="speed">Speed</string>
+    <string name="am">am</string>
+    <string name="pm">pm</string>
+    <string name="metric_measure">m/s</string>
+    <string name="celsius_measure">m/s</string>
+    <string name="fahrenheit_measure">mil/s</string>
+    <string name="unit_celsius">Celsius (°C)</string>
+    <string name="unit_kelvin">Kelvin (K)</string>
+    <string name="unit_fahrenheit">Fahrenheit (°F)</string>
+    <string name="speed_unit_m_s">m/s</string>
+    <string name="pressure_unit_hpa">hPa</string>
 </resources>

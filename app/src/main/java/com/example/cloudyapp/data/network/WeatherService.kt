@@ -1,6 +1,6 @@
 package com.example.cloudyapp.data.network
 
-import DailyForecastResponse
+import com.example.cloudyapp.data.model.DailyForecastResponse
 import com.example.cloudyapp.data.model.HourlyForecastResponse
 import com.example.cloudyapp.data.model.WeatherResponse
 import retrofit2.Response
@@ -17,7 +17,7 @@ interface WeatherService {
         @Query("lon") lon: Double,
         @Query("appid") appid: String = KEY_,
         @Query("lang") lang: String ,
-        @Query("units") units: String
+        @Query("units") units: String = "metric",
     ): Response<WeatherResponse>
 
     @GET("data/2.5/forecast/hourly")
