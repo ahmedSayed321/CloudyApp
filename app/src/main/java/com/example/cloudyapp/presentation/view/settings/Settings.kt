@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -39,6 +40,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.cloudyapp.R
 import com.example.cloudyapp.ui.settings.SettingsViewModel
 import com.example.cloudyapp.ui.theme.Poppins
+import android.app.Activity
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.platform.LocalContext
 
 private val CardBackground = Color(0xFF1E2A5E)
 private val SelectedRadio  = Color(0xFF00C2FF)
@@ -46,14 +50,28 @@ private val TextPrimary    = Color.White
 private val TextSecondary  = Color(0xFFB0BEC5)
 
 @Composable
-fun SettingsScreen(modifier: Modifier = Modifier) {
-
-    var languageIndex     by remember { mutableStateOf(1) }
-    var temperatureIndex  by remember { mutableStateOf(1) }
-    var locationIndex     by remember { mutableStateOf(1) }
-    var windIndex         by remember { mutableStateOf(1) }
+fun SettingsScreen(modifier: Modifier = Modifier, onMapClick :() -> Unit ) {
 
     val viewModel: SettingsViewModel = viewModel()
+    val context = LocalContext.current
+
+
+
+    var languageIndex by remember {
+        mutableStateOf(if (viewModel.language.value == "ar") 0 else 1)
+    }
+
+    var temperatureIndex by remember {
+        mutableStateOf(
+            if (viewModel.temperature.value == "metric"){0}
+             else if(viewModel.temperature.value == "standard") {1}
+             else 2
+        ) }
+    var locationIndex by remember { mutableStateOf(1) }
+
+    var windIndex by remember {
+        mutableStateOf(if (viewModel.wind.value == "metric") 0 else 1)
+    }
 
     AnimatedBackground(modifier = modifier) {
         Column(
@@ -63,50 +81,57 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 .padding(horizontal = 20.dp, vertical = 32.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+
             Spacer(modifier = Modifier.height(45.dp))
 
             SettingCard(
-                iconRes  = R.drawable.globe,
-                title    = "Language",
-                options  = listOf("Arabic", "English"),
+                iconRes = R.drawable.globe,
+                title = stringResource(R.string.language),
+                options = listOf(
+                    stringResource(R.string.arabic),
+                    stringResource(R.string.english)
+                ),
                 selected = languageIndex,
-                onSelect = { languageIndex = it
-                    viewModel.updateLanguage(if (it == 0) "ar" else "en")
+                onSelect = {
+                    languageIndex = it
+                    val lang = if (it == 0) "ar" else "en"
+
+                    viewModel.updateLanguage(lang)
+                    //LocaleManager.setAppLanguage(lang)
 
                 }
             )
 
             SettingCard(
-                iconRes  = R.drawable.thermometer,
-                title    = "Temperature Unit",
-                options  = listOf("Celsius (°C)", "Kelvin (K)"),
+                iconRes = R.drawable.thermometer,
+                title = stringResource(R.string.temperature_unit),
+                options = listOf(
+                    stringResource(R.string.unit_celsius),
+                    stringResource(R.string.unit_kelvin),
+                    stringResource(R.string.unit_fahrenheit)),
                 selected = temperatureIndex,
-                onSelect = { temperatureIndex = it
-                    viewModel.updateTemperature(if (it == 0) "Celsius" else "Kelvin")
-                    Log.i("SettingsScreen", "Temp: $it")
+                onSelect = {
+                    temperatureIndex = it
+                    viewModel.updateTemperature(
+                        if (it == 0){ "metric" }
+                        else if(it == 1) {"standard"}
+                        else "imperial")
+                     //(context as Activity).recreate()
                 }
             )
 
             SettingCard(
-                iconRes  = R.drawable.map,
-                title    = "Location Determination",
-                options  = listOf("GPS", "Map"),
+                iconRes = R.drawable.map,
+                title = stringResource(R.string.location_determination),
+                options = listOf("GPS", "Map"),
                 selected = locationIndex,
                 onSelect = { locationIndex = it
-                    Log.i("SettingsScreen", "Location: $it")
+                  if(it == 1){
+                      onMapClick()
+                  }
                 }
             )
 
-            SettingCard(
-                iconRes  = R.drawable.windy,
-                title    = "Wind Speed Unit",
-                options  = listOf("Meter / Second", "Mile / Hour"),
-                selected = windIndex,
-                onSelect = { windIndex = it
-                    viewModel.updateWind(if (it == 0) "metric" else "imperial")
-                    Log.i("SettingsScreen", "Wind: $it")
-                }
-            )
         }
     }
 }
@@ -146,11 +171,10 @@ private fun SettingCard(
             )
         }
 
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+            verticalArrangement = Arrangement.spacedBy(8.dp)        ) {
             options.forEachIndexed { index, label ->
                 RadioOption(
                     label = label,
@@ -213,9 +237,3 @@ private fun RadioOption(
     }
 }
 
-@Composable
-@Preview
-
-fun SettingsScreenPreview() {
-    SettingsScreen()
-}

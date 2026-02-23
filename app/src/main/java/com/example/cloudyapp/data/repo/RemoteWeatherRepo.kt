@@ -1,7 +1,7 @@
 package com.example.cloudyapp.data.repo
 
-import DailyForecastResponse
 import com.example.cloudyapp.data.data_source.remote_data_source.RemoteDataSource
+import com.example.cloudyapp.data.model.DailyForecastResponse
 import com.example.cloudyapp.data.model.HourlyForecastResponse
 import com.example.cloudyapp.data.model.WeatherResponse
 import retrofit2.Response

@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -23,17 +24,18 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 @Composable
 fun BottomNavigationBar(navController: NavHostController) {
 
+    val context = LocalContext.current
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
 
     NavigationBar(
-        containerColor = Color.White
+        containerColor = Color.White,
     ) {
 
-        navigationItems.forEach { item ->
+        navigationItems(context = context ).forEach { item ->
 
             val isSelected = currentDestination?.hierarchy?.any {
-                it.route == item.route::class.qualifiedName
+                it.route == item.route
             } == true
 
             val animatedColor by animateColorAsState(

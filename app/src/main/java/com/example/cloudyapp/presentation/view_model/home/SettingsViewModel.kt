@@ -1,15 +1,19 @@
 package com.example.cloudyapp.ui.settings
 
 import android.app.Application
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.lifecycle.AndroidViewModel
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.State
+import androidx.core.os.LocaleListCompat
+import com.example.cloudyapp.data.data_source.local_data_source.LocalDataSource
+import com.example.cloudyapp.data.db.DatabaseProvider
 import com.example.cloudyapp.data.repo.LocalWeatherRepo
 
 class SettingsViewModel(application: Application)
     : AndroidViewModel(application) {
 
-    private val repo = LocalWeatherRepo(application)
+    private val repo = LocalWeatherRepo(application, LocalDataSource(DatabaseProvider.getDatabase(context = application).favoriteLocationDao()))
 
     private val _language = mutableStateOf(repo.getLanguage())
     val language: State<String> = _language
@@ -23,6 +27,8 @@ class SettingsViewModel(application: Application)
     fun updateLanguage(value: String) {
         _language.value = value
         repo.saveLanguage(value)
+        val appLocale: LocaleListCompat = LocaleListCompat.forLanguageTags(value)
+        AppCompatDelegate.setApplicationLocales(appLocale)
     }
 
     fun updateTemperature(value: String) {

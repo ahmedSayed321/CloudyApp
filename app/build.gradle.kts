@@ -97,5 +97,8 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     implementation("androidx.hilt:hilt-navigation-compose:1.1.0")
 
+    //Localization
+    implementation("androidx.appcompat:appcompat:1.6.1")
+
 
 }

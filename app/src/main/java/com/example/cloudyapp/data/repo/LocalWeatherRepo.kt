@@ -1,12 +1,15 @@
 package com.example.cloudyapp.data.repo
 
 import android.content.Context
+import com.example.cloudyapp.data.data_source.local_data_source.LocalDataSource
 import com.example.cloudyapp.data.data_source.pref.LocalPrefsData
+import com.example.cloudyapp.data.model.FavoritePlace
 
-class LocalWeatherRepo (private val context: Context){
+class LocalWeatherRepo (private val context: Context,private val localDataSource : LocalDataSource){
 
     private val localData = LocalPrefsData
 
+      // Shared Preferences for location
      fun saveLocation(lat: Double, lon: Double) =
         localData.saveLocation(context, lat, lon)
 
@@ -37,5 +40,19 @@ class LocalWeatherRepo (private val context: Context){
     fun getWindUnit(): String =
         localData.getWindUnit(context)
 
+
+    // Local Database for favorite places
+    suspend fun insertFavoritePlace(favoritePlace: FavoritePlace) {
+         localDataSource.insertFavoriteLocation(favoritePlace)
+
+    }
+
+    suspend fun deleteFavoritePlace(favoritePlace: FavoritePlace) {
+        localDataSource.deleteFavoriteLocation(favoritePlace)
+    }
+
+    fun getAllFavoritePlaces(): kotlinx.coroutines.flow.Flow<List<FavoritePlace>> {
+        return localDataSource.getAllFavorites()
+    }
 
 }

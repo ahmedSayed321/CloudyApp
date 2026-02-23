@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -35,16 +36,19 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
 import com.bumptech.glide.integration.compose.GlideImage
+import com.example.cloudyapp.R
 import com.example.cloudyapp.data.data_source.pref.LocalPrefsData
-import com.example.cloudyapp.utilites.AnimatedBackground
-import com.example.cloudyapp.utilites.WeatherState
 import com.example.cloudyapp.data.data_source.remote_data_source.RemoteDataSource
 import com.example.cloudyapp.data.repo.RemoteWeatherRepo
 import com.example.cloudyapp.presentation.view_model.home.HomeViewModel
 import com.example.cloudyapp.ui.theme.CloudyAppTheme
+import com.example.cloudyapp.utilites.AnimatedBackground
+import com.example.cloudyapp.utilites.WeatherState
+import java.text.NumberFormat
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import java.time.format.DecimalStyle
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -73,7 +77,19 @@ fun HomeScreen(modifier: Modifier = Modifier) {
 
     when (weatherState) {
         WeatherState.Loading -> {
-            CircularProgressIndicator(color = Color.White)
+            AnimatedBackground{
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(
+                        color = Color(0xFFFFFFFF),
+                        strokeWidth = 4.dp
+                    )
+                }
+            }
+
         }
         is WeatherState.Error -> {
             Text(
@@ -85,6 +101,12 @@ fun HomeScreen(modifier: Modifier = Modifier) {
             val weatherData = (weatherState as WeatherState.Success).data
             val hourlyData = if (hourlyState is WeatherState.Success) (hourlyState as WeatherState.Success).data else null
             val dailyData = if (dailyState is WeatherState.Success) (dailyState as WeatherState.Success).data else null
+
+            val formattedDate = formatDate(
+                weatherData.dt,
+                weatherData.timezone,
+                viewModel.language
+            )
 
             AnimatedBackground {
                 Column(
@@ -102,13 +124,15 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                     ) {
                         Column {
                             Text(
-                                text = weatherData.weather.firstOrNull()?.description ?: "",
+                                text = formattedDate ?: "",
                                 color = Color.White,
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Normal
                             )
                             Text(
-                                text = "Feels like ${weatherData.main.feelsLike.toInt()}°",
+                                text = "${stringResource(R.string.feels_like)} ${
+                                    if( viewModel.language == "ar") formatNumberToArabic(weatherData.main.feelsLike)
+                                    else weatherData.main.feelsLike.toInt()}°",
                                 color = Color.White.copy(alpha = 0.7f),
                                 fontSize = 14.sp
                             )
@@ -116,7 +140,7 @@ fun HomeScreen(modifier: Modifier = Modifier) {
 
                         Column(horizontalAlignment = Alignment.Start) {
                             Text(
-                                text = "Today",
+                                text = stringResource(R.string.today),
                                 color = Color.White,
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.SemiBold
@@ -146,7 +170,12 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "${weatherData.main.temp.toInt()}°",
+
+                                text = "${
+                                    if(viewModel.language == "ar") formatNumberToArabic(weatherData.main.temp)
+                                    else
+                                    weatherData.main.temp.toInt()
+                                }°",
                                 color = Color.White,
                                 fontSize = 96.sp,
                                 fontWeight = FontWeight.Light
@@ -157,7 +186,7 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                     Spacer(modifier = Modifier.height(24.dp))
 
                     Text(
-                        text = "24-Hours Forecasts",
+                        text = stringResource(R.string.hour_forecast),
                         color = Color.White,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -176,9 +205,11 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                         ) {
                             items(hd.list.size) { item ->
                                 ForecastCard(
-                                    temperature = "${hd.list[item].main.temp.toInt()}°",
+                                    temperature = "${
+                                        if( viewModel.language == "ar") formatNumberToArabic(hd.list[item].main.temp)
+                                        else hd.list[item].main.temp.toInt()}°",
                                     iconCode = hd.list[item].weather.firstOrNull()?.icon ?: "",
-                                    day = formatTimeFromTimestamp(hd.list[item].dt, hd.city.timezone),
+                                    day = formatTimeFromTimestamp(hd.list[item].dt, hd.city.timezone, viewModel.language),
                                     wind = hourlyData.list[item].weather[0].description,
                                     isSelected = true
                                 )
@@ -189,7 +220,7 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                     Spacer(modifier = Modifier.height(32.dp))
 
                     Text(
-                        text = "Week Forecasts",
+                        text = stringResource(R.string.week_forecast),
                         color = Color.White,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -208,9 +239,11 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                         ) {
                             items(daily.list.size) { item ->
                                 ForecastCard(
-                                    temperature = "${daily.list[item].temp.day.toInt()}°",
+                                    temperature = " ${
+                                        if( viewModel.language == "ar") formatNumberToArabic(daily.list[item].temp.day)
+                                        else  daily.list[item].temp.day.toInt()}°",
                                     iconCode = daily.list[item].weather.firstOrNull()?.icon ?: "",
-                                    day = getShortDayFromTimestamp(daily.list[item].dt, daily.city.timezone),
+                                    day = getShortDayFromTimestamp(daily.list[item].dt, daily.city.timezone, viewModel.language),
                                     wind = daily.list[item].weather[0].description ,
                                     isSelected = true
                                 )
@@ -221,7 +254,7 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                     Spacer(modifier = Modifier.height(32.dp))
 
                     Text(
-                        text = "Daily Details",
+                        text = stringResource(R.string.daily_details),
                         color = Color.White,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -238,72 +271,109 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(24.dp)
+                                .padding(24.dp),
+                            verticalArrangement = Arrangement.spacedBy(28.dp)
                         ) {
+
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
+                                horizontalArrangement = Arrangement.spacedBy(24.dp)
                             ) {
+
                                 DetailItem(
-                                    label = "Sunset",
-                                    value = formatTimeFromTimestamp(weatherData.sys.sunset, weatherData.timezone),
+                                    label = stringResource(R.string.sunrise),
+                                    value = formatTimeFromTimestamp(
+                                        weatherData.sys.sunrise,
+                                        weatherData.timezone,
+                                        viewModel.language
+                                    ),
                                     unit = "",
                                     modifier = Modifier.weight(1f),
-                                    fontSize = 16.sp
+                                    fontSize = 16.sp,
+                                    alignment = Alignment.Start
                                 )
+
                                 DetailItem(
-                                    label = "Sunrise",
-                                    value = formatTimeFromTimestamp(weatherData.sys.sunrise, weatherData.timezone),
+                                    label = stringResource(R.string.sunset),
+                                    value = formatTimeFromTimestamp(
+                                        weatherData.sys.sunset,
+                                        weatherData.timezone,
+                                        viewModel.language
+                                    ),
                                     unit = "",
                                     modifier = Modifier.weight(1f),
-                                    fontSize = 16.sp
-                                )
-                                DetailItem(
-                                    label = "Speed",
-                                    value = weatherData.wind.speed.toString(),
-                                    unit = "m/s",
-                                    modifier = Modifier.weight(0.7f),
-                                    fontSize = 16.sp
+                                    fontSize = 16.sp,
+                                    alignment = Alignment.End
                                 )
                             }
 
-                            Spacer(modifier = Modifier.height(24.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(24.dp)
+                            ) {
+
+                                DetailItem(
+                                    label = stringResource(R.string.humidity),
+                                    value = if (viewModel.language == "ar")
+                                        formatNumberToArabic(weatherData.main.humidity.toDouble())
+                                    else weatherData.main.humidity.toString(),
+                                    unit = "%",
+                                    modifier = Modifier.weight(1f),
+                                    fontSize = 16.sp,
+                                    alignment = Alignment.Start
+                                )
+
+                                DetailItem(
+                                    label = stringResource(R.string.cloud),
+                                    value = if (viewModel.language == "ar")
+                                        formatNumberToArabic(weatherData.clouds.all.toDouble())
+                                    else weatherData.clouds.all.toString(),
+                                    unit = "%",
+                                    modifier = Modifier.weight(1f),
+                                    fontSize = 16.sp,
+                                    alignment = Alignment.End
+                                )
+                            }
 
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
+                                horizontalArrangement = Arrangement.spacedBy(24.dp)
                             ) {
+
                                 DetailItem(
-                                    label = "Humidity",
-                                    value = weatherData.main.humidity.toString(),
-                                    unit = "%",
+                                    label = stringResource(R.string.speed),
+                                    value = if (viewModel.language == "ar")
+                                        formatNumberToArabic(weatherData.wind.speed)
+                                    else weatherData.wind.speed.toString(),
+                                    unit = stringResource(R.string.speed_unit_m_s),
                                     modifier = Modifier.weight(1f),
-                                    fontSize = 16.sp
+                                    fontSize = 16.sp,
+                                    alignment = Alignment.Start
                                 )
+
                                 DetailItem(
-                                    label = "Cloud",
-                                    value = weatherData.clouds.all.toString(),
-                                    unit = "%",
+                                    label = stringResource(R.string.pressure),
+                                    value = if (viewModel.language == "ar")
+                                        formatNumberToArabic(weatherData.main.pressure.toDouble())
+                                    else weatherData.main.pressure.toString(),
+                                    unit = stringResource(R.string.pressure_unit_hpa),
                                     modifier = Modifier.weight(1f),
-                                    fontSize = 16.sp
-                                )
-                                DetailItem(
-                                    label = "Pressure",
-                                    value = weatherData.main.pressure.toString(),
-                                    unit = "hpa",
-                                    modifier = Modifier.weight(1f),
-                                    fontSize = 16.sp
+                                    fontSize = 16.sp,
+                                    alignment = Alignment.End
                                 )
                             }
                         }
                     }
 
                     Spacer(modifier = Modifier.height(100.dp))
+
+                }
+
                 }
             }
         }
     }
-}
+
 
 @OptIn(ExperimentalGlideComposeApi::class)
 @Composable
@@ -319,7 +389,7 @@ fun ForecastCard(
 
     Card(
         modifier = modifier
-            .width(72.dp)
+            .width(85.dp)
             .height(140.dp),
         shape = RoundedCornerShape(40.dp),
         colors = CardDefaults.cardColors(
@@ -364,27 +434,27 @@ fun ForecastCard(
 }
 
 @Composable
-fun DetailItem(
-    label: String,
-    value: String,
-    unit: String,
-    modifier: Modifier = Modifier,
-    fontSize: TextUnit
-) {
+fun DetailItem
+(label: String,
+ value: String,
+ unit: String,
+ modifier: Modifier = Modifier,
+ fontSize: TextUnit,
+ alignment: Alignment.Horizontal = Alignment.Start) {
     Column(
         modifier = modifier,
-        horizontalAlignment = Alignment.Start
+        horizontalAlignment = alignment
     ) {
         Text(
             text = label,
             color = Color.White.copy(alpha = 0.7f),
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Normal
+            fontSize = 14.sp
         )
-        Spacer(modifier = Modifier.height(4.dp))
+
+        Spacer(modifier = Modifier.height(6.dp))
+
         Row(
-            verticalAlignment = Alignment.Bottom,
-            horizontalArrangement = Arrangement.Start
+            verticalAlignment = Alignment.Bottom
         ) {
             Text(
                 text = value,
@@ -392,17 +462,19 @@ fun DetailItem(
                 fontSize = fontSize,
                 fontWeight = FontWeight.SemiBold
             )
+
             if (unit.isNotEmpty()) {
                 Text(
                     text = unit,
                     color = Color.White.copy(alpha = 0.6f),
                     fontSize = 10.sp,
-                    modifier = Modifier.padding(start = 2.dp, bottom = 6.dp)
+                    modifier = Modifier.padding(start = 4.dp, bottom = 4.dp)
                 )
             }
         }
     }
 }
+
 
 @Preview(showBackground = true)
 @Composable
@@ -412,11 +484,28 @@ fun HomeScreenPreview() {
     }
 }
 
-fun formatTimeFromTimestamp(timestamp: Long, timezone: Int): String {
+fun formatTimeFromTimestamp(timestamp: Long, timezone: Int, language: String): String {
+
     val instant = Instant.ofEpochSecond(timestamp)
     val zone = ZoneOffset.ofTotalSeconds(timezone)
-    val formatter = DateTimeFormatter.ofPattern("hh:mm a")
-    return formatter.format(instant.atZone(zone))
+
+    val locale = if (language == "ar") Locale("ar") else Locale.ENGLISH
+
+    val formatter = DateTimeFormatter
+        .ofPattern("h:mm a", locale)
+
+    val formattedTime = formatter.format(instant.atZone(zone))
+
+    return if (language == "ar") {
+        val numberFormatter = NumberFormat.getInstance(Locale("ar"))
+        formattedTime.map { char ->
+            if (char.isDigit())
+                numberFormatter.format(char.toString().toInt())[0]
+            else char
+        }.joinToString("")
+    } else {
+        formattedTime
+    }
 }
 
 fun formatDateFromTimestamp(timestamp: Long, timezone: Int): String {
@@ -426,13 +515,44 @@ fun formatDateFromTimestamp(timestamp: Long, timezone: Int): String {
     return formatter.format(instant.atZone(zone))
 }
 
-fun getShortDayFromTimestamp(timestamp: Long, timezone: Int): String {
+fun getShortDayFromTimestamp(timestamp: Long, timezone: Int, language: String): String {
+
     val instant = Instant.ofEpochSecond(timestamp)
     val zone = ZoneOffset.ofTotalSeconds(timezone)
     val dayOfWeek = instant.atZone(zone).dayOfWeek
-    return dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
+
+    val locale = if (language == "ar") Locale("ar") else Locale.ENGLISH
+
+    return dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
 }
 
+fun formatNumberToArabic(num: Double): String {
+    val arabicNum = NumberFormat.getInstance(Locale("ar")).format(num.toInt())
+    return arabicNum
+}
+
+fun formatDate(
+    timestamp: Long,
+    timezone: Int,
+    language: String
+): String {
+
+    val locale = when (language) {
+        "ar" -> Locale("ar")
+        "en" -> Locale.ENGLISH
+        else -> Locale.getDefault()
+    }
+
+    val zone = ZoneOffset.ofTotalSeconds(timezone)
+    val instant = Instant.ofEpochSecond(timestamp)
+
+    val formatter = DateTimeFormatter
+        .ofPattern("EEE, dd MMM")
+        .withLocale(locale)
+        .withDecimalStyle(DecimalStyle.of(locale))
+
+    return formatter.format(instant.atZone(zone))
+}
 
 
 
