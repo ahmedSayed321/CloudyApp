@@ -24,6 +24,9 @@ class SettingsViewModel(application: Application)
     private val _wind = mutableStateOf(repo.getWindUnit())
     val wind: State<String> = _wind
 
+    private val _location = mutableStateOf(repo.getLocationType())
+    val location: State<String> = _location
+
     fun updateLanguage(value: String) {
         _language.value = value
         repo.saveLanguage(value)
@@ -39,5 +42,10 @@ class SettingsViewModel(application: Application)
     fun updateWind(value: String) {
         _wind.value = value
         repo.saveWindUnit(value)
+    }
+
+    fun updateLocationType(value: String){
+        _location.value = value
+        repo.saveLocationType(value)
     }
 }

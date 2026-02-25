@@ -32,4 +32,16 @@
     <string name="unit_fahrenheit">Fahrenheit (°F)</string>
     <string name="speed_unit_m_s">m/s</string>
     <string name="pressure_unit_hpa">hPa</string>
+    <string name="no_fav_place">No favorite places yet!</string>
+    <string name="delete_fav_title">Delete Favorite</string>
+    <string name="are_you_sure_you_want">"Are you sure you want to remove</string>
+    <string name="from_fav">from favourites ?</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="search_for_city">Search for city...</string>
+    <string name="gps">GPS</string>
+    <string name="map">Map</string>
+
+
+
 </resources>

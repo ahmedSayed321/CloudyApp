@@ -43,6 +43,8 @@ import com.example.cloudyapp.ui.theme.Poppins
 import android.app.Activity
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.ui.platform.LocalContext
+import com.example.cloudyapp.data.data_source.pref.LocalPrefsData
+import com.example.cloudyapp.presentation.map.fetchCurrentLocation
 
 private val CardBackground = Color(0xFF1E2A5E)
 private val SelectedRadio  = Color(0xFF00C2FF)
@@ -67,7 +69,9 @@ fun SettingsScreen(modifier: Modifier = Modifier, onMapClick :() -> Unit ) {
              else if(viewModel.temperature.value == "standard") {1}
              else 2
         ) }
-    var locationIndex by remember { mutableStateOf(1) }
+    var locationIndex by remember { mutableStateOf(
+        if(viewModel.location.value == "gps"){0}
+               else 1) }
 
     var windIndex by remember {
         mutableStateOf(if (viewModel.wind.value == "metric") 0 else 1)
@@ -123,11 +127,21 @@ fun SettingsScreen(modifier: Modifier = Modifier, onMapClick :() -> Unit ) {
             SettingCard(
                 iconRes = R.drawable.map,
                 title = stringResource(R.string.location_determination),
-                options = listOf("GPS", "Map"),
+                options = listOf(stringResource(R.string.gps), stringResource(R.string.map)),
                 selected = locationIndex,
                 onSelect = { locationIndex = it
                   if(it == 1){
                       onMapClick()
+                      viewModel.updateLocationType("map")
+                  }else{
+                      fetchCurrentLocation(context, onLocationFetched = { latLng ->
+                         LocalPrefsData.saveLocation(
+                             context,
+                             latLng.latitude,
+                             latLng.longitude
+                             )
+                      })
+                      viewModel.updateLocationType("gps")
                   }
                 }
             )

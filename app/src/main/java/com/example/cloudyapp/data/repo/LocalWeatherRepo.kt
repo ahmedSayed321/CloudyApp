@@ -40,6 +40,13 @@ class LocalWeatherRepo (private val context: Context,private val localDataSource
     fun getWindUnit(): String =
         localData.getWindUnit(context)
 
+    fun getLocationType():String = localData.getLocationType(context)
+
+    fun saveLocationType(value: String) = localData.saveLocationType(context,value)
+
+
+
+
 
     // Local Database for favorite places
     suspend fun insertFavoritePlace(favoritePlace: FavoritePlace) {

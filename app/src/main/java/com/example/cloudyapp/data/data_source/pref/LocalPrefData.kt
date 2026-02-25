@@ -10,6 +10,7 @@ object LocalPrefsData {
     private const val KEY_LANGUAGE = "language"
     private const val KEY_TEMP = "temperature_unit"
     private const val KEY_WIND = "wind_unit"
+    private const val KEY_LOCATION = "location_type"
 
     fun saveLocation(context: Context, lat: Double, lon: Double) {
         val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
@@ -68,5 +69,25 @@ object LocalPrefsData {
     fun getWindUnit(context: Context): String {
         return context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             .getString(KEY_WIND, "meter_sec") ?: "meter_sec"
+    }
+
+    fun saveLocationType(context: Context, value: String) {
+        context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_LOCATION, value)
+            .apply()
+    }
+
+    fun getLocationType(context: Context): String {
+        return context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_LOCATION, "gps") ?: "gps"
+    }
+
+    fun isGpsSelected(context: Context): Boolean {
+        return getLocationType(context) == "gps"
+    }
+
+    fun isMapSelected(context: Context): Boolean {
+        return getLocationType(context) == "map"
     }
 }

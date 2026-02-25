@@ -4,41 +4,84 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.cloudyapp.data.model.FavoritePlace
+import com.example.cloudyapp.data.model.WeatherResponse
 import com.example.cloudyapp.data.repo.LocalWeatherRepo
-import kotlinx.coroutines.flow.SharingStarted
+import com.example.cloudyapp.data.repo.RemoteWeatherRepo
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class FavoriteViewModel(
-    private val repo: LocalWeatherRepo
+    private val localRepo: LocalWeatherRepo,
+    private val remoteWeatherRepo: RemoteWeatherRepo
 ) : ViewModel() {
 
+    val language = localRepo.getLanguage()
+
+
     val favoritePlaces: StateFlow<List<FavoritePlace>> =
-        repo.getAllFavoritePlaces()
+        localRepo.getAllFavoritePlaces()
             .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
-    fun addFavorite(place: FavoritePlace) {
+    private val _weatherDetail = MutableStateFlow<WeatherResponse?>(null)
+    val weatherDetail: StateFlow<WeatherResponse?> = _weatherDetail
+
+    private val _showBottomSheet = MutableStateFlow(false)
+    val showBottomSheet: StateFlow<Boolean> = _showBottomSheet
+
+    private val _selectedLocation = MutableStateFlow<Pair<Double, Double>?>(null)
+    val selectedLocation: StateFlow<Pair<Double, Double>?> = _selectedLocation
+
+    fun addWeatherToFavorites(weather: WeatherResponse, lat: Double, lon: Double) {
+        val place = FavoritePlace(
+            cityName = weather.name,
+            lat = lat,
+            lon = lon,
+            weatherResponse = weather
+        )
         viewModelScope.launch {
-            repo.insertFavoritePlace(place)
+            localRepo.insertFavoritePlace(place)
+            _showBottomSheet.value = false
+            _weatherDetail.value = null
         }
     }
 
     fun removeFavorite(place: FavoritePlace) {
         viewModelScope.launch {
-            repo.deleteFavoritePlace(place)
+            localRepo.deleteFavoritePlace(place)
         }
+    }
+
+    fun onLocationPicked(lat: Double, lon: Double) {
+        _selectedLocation.value = lat to lon
+        viewModelScope.launch {
+            try {
+                val response = remoteWeatherRepo.getCurrentWeather(lat, lon, "en", "metric")
+                if (response.isSuccessful) {
+                    _weatherDetail.value = response.body()
+                    _showBottomSheet.value = true
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    fun dismissBottomSheet() {
+        _showBottomSheet.value = false
     }
 }
 
 class FavoriteViewModelFactory(
-    private val repo: LocalWeatherRepo
+    private val localRepo: LocalWeatherRepo,
+    private val remoteWeatherRepo: RemoteWeatherRepo
 ) : ViewModelProvider.Factory {
-
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(FavoriteViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
-            return FavoriteViewModel(repo) as T
+            return FavoriteViewModel(localRepo, remoteWeatherRepo) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }
