@@ -32,4 +32,13 @@
     <string name="unit_fahrenheit">فهرنهايت (°ف)</string>
     <string name="speed_unit_m_s">م/ث</string>
     <string name="pressure_unit_hpa">باسكال</string>
+    <string name="no_fav_place">لا يوجد اماكن مفضله حتي الان !</string>
+    <string name="delete_fav_title">حذف المفضله</string>
+    <string name="are_you_sure_you_want">هل انت متاكد انك تريد ازاله</string>
+    <string name="from_fav">من المفضلة ؟</string>
+    <string name="delete">حذف</string>
+    <string name="cancel">الغاء</string>
+    <string name="search_for_city">ابحث عن مدينه ...</string>
+    <string name="gps">نظام تحديد الموقع (GPS)</string>
+    <string name="map">الخريطة</string>
 </resources>

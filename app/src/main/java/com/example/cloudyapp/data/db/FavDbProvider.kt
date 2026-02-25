@@ -10,7 +10,7 @@ import com.example.cloudyapp.data.model.WeatherTypeConverters
 
 @Database(
     entities = [FavoritePlace::class],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 @TypeConverters( WeatherTypeConverters::class)
