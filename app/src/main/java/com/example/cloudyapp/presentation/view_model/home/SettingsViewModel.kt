@@ -13,7 +13,8 @@ import com.example.cloudyapp.data.repo.LocalWeatherRepo
 class SettingsViewModel(application: Application)
     : AndroidViewModel(application) {
 
-    private val repo = LocalWeatherRepo(application, LocalDataSource(DatabaseProvider.getDatabase(context = application).favoriteLocationDao()))
+    private val repo = LocalWeatherRepo(application, LocalDataSource(DatabaseProvider.getDatabase(context = application).favoriteLocationDao(),
+        DatabaseProvider.getDatabase(context = application).alertDao()))
 
     private val _language = mutableStateOf(repo.getLanguage())
     val language: State<String> = _language

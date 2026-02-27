@@ -24,7 +24,8 @@ class HomeViewModel(private val remoteWeatherRepo: RemoteWeatherRepo,context: Co
 
 
     private val localRepo : LocalWeatherRepo = LocalWeatherRepo(context, LocalDataSource(
-        DatabaseProvider.getDatabase(context).favoriteLocationDao()))
+        DatabaseProvider.getDatabase(context).favoriteLocationDao(),
+        DatabaseProvider.getDatabase(context).alertDao()))
 
     val language = localRepo.getLanguage()
     val units = localRepo.getTemperature()

@@ -42,12 +42,12 @@ import com.example.cloudyapp.presentation.map.MapScreen
 import com.example.cloudyapp.presentation.map.fetchCurrentLocation
 import com.example.cloudyapp.presentation.navigation.BottomNavigationBar
 import com.example.cloudyapp.presentation.navigation.RouteScreen
-import com.example.cloudyapp.presentation.view.alarm.AlarmScreen
 import com.example.cloudyapp.presentation.view.favourite.FavouriteScreen
 import com.example.cloudyapp.presentation.view.home.HomeScreen
 import com.example.cloudyapp.presentation.view.splash.SplashScreen
 import com.example.cloudyapp.presentation.view_model.home.FavoriteViewModel
 import com.example.cloudyapp.presentation.view_model.home.FavoriteViewModelFactory
+import com.example.cloudyapp.ui.alerts.AlertsScreen
 import com.example.cloudyapp.ui.theme.CloudyAppTheme
 import com.example.cloudyapp.utilites.SettingsScreen
 
@@ -186,7 +186,8 @@ class MainActivity : AppCompatActivity() {
                                 val localWeatherRepo = LocalWeatherRepo(
                                     context,
                                     LocalDataSource(
-                                        DatabaseProvider.getDatabase(context).favoriteLocationDao()
+                                        DatabaseProvider.getDatabase(context).favoriteLocationDao(),
+                                        DatabaseProvider.getDatabase(context).alertDao()
                                     )
                                 )
                                 val remoteWeatherRepo = RemoteWeatherRepo(RemoteDataSource())
@@ -252,7 +253,7 @@ class MainActivity : AppCompatActivity() {
 
                             // Alarm Screen
                             composable(RouteScreen.Alarms.route) {
-                                AlarmScreen(modifier = Modifier.padding(innerPadding))
+                                AlertsScreen(modifier = Modifier.padding(innerPadding))
                             }
                         }
                     }
