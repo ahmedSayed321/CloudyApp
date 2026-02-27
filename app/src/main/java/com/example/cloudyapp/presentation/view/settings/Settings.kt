@@ -1,6 +1,5 @@
 package com.example.cloudyapp.utilites
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -27,24 +26,24 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.cloudyapp.R
-import com.example.cloudyapp.ui.settings.SettingsViewModel
+import com.example.cloudyapp.presentation.view_model.settings.SettingsViewModel
 import com.example.cloudyapp.ui.theme.Poppins
-import android.app.Activity
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.ui.platform.LocalContext
 import com.example.cloudyapp.data.data_source.pref.LocalPrefsData
 import com.example.cloudyapp.presentation.map.fetchCurrentLocation
+import com.example.cloudyapp.presentation.view.offline.OfflineScreen
 
 private val CardBackground = Color(0xFF1E2A5E)
 private val SelectedRadio  = Color(0xFF00C2FF)
@@ -56,6 +55,14 @@ fun SettingsScreen(modifier: Modifier = Modifier, onMapClick :() -> Unit ) {
 
     val viewModel: SettingsViewModel = viewModel()
     val context = LocalContext.current
+
+    val networkMonitor = remember { NetworkMonitor(context) }
+    val isConnected by networkMonitor.observeAsState(initial = true)
+
+    if (!isConnected) {
+        OfflineScreen()
+        return
+    }
 
 
 

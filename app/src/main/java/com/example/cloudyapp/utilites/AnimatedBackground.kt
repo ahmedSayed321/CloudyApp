@@ -15,13 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.tooling.preview.Preview
-import com.example.cloudyapp.ui.theme.CloudyAppTheme
-
-private val CardBackground = Color(0xFF1E2A5E)
-private val SelectedRadio  = Color(0xFF00C2FF)
-private val TextPrimary    = Color.White
-private val TextSecondary  = Color(0xFFB0BEC5)
 
 private data class SettingSection(
     val iconRes: Int,

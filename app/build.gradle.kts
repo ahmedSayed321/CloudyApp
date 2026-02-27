@@ -58,6 +58,7 @@ dependencies {
     implementation(libs.androidx.compose.animation.core)
     implementation(libs.androidx.compose.material)
     implementation(libs.androidx.compose.runtime)
+    implementation("androidx.compose.runtime:runtime-livedata")
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.compose.remote.creation.core)
     testImplementation(libs.junit)

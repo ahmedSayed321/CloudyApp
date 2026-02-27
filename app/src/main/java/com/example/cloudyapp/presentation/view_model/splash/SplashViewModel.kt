@@ -1,4 +1,4 @@
-package com.example.cloudyapp.presentation.view_model.home
+package com.example.cloudyapp.presentation.view_model.splash
 
 import android.annotation.SuppressLint
 import android.app.Application
@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import com.example.cloudyapp.data.data_source.pref.LocalPrefsData
 import com.example.cloudyapp.presentation.view.splash.SplashState
 import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -23,7 +24,7 @@ class SplashViewModel(
     fun loadLocation() {
 
         fusedLocationClient.getCurrentLocation(
-            com.google.android.gms.location.Priority.PRIORITY_HIGH_ACCURACY,
+            Priority.PRIORITY_HIGH_ACCURACY,
             null
         ).addOnSuccessListener { location ->
 

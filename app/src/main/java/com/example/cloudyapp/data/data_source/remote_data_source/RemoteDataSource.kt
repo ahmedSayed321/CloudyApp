@@ -8,8 +8,6 @@ import retrofit2.Response
 
 class RemoteDataSource {
 
-
-
     suspend fun getCurrentWeather(lat: Double,lon: Double,lang: String,units: String): Response<WeatherResponse>{
         return RetrofitHelper.retrofitService.getCurrentWeather(lat,lon, lang = lang, units = units)
     }

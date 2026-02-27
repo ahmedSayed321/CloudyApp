@@ -17,6 +17,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -33,6 +35,8 @@ import com.example.cloudyapp.data.data_source.remote_data_source.RemoteDataSourc
 import com.example.cloudyapp.data.repo.RemoteWeatherRepo
 import com.example.cloudyapp.presentation.view_model.home.HomeViewModel
 import com.example.cloudyapp.utilites.AnimatedBackground
+import com.example.cloudyapp.utilites.NetworkMonitor
+import com.example.cloudyapp.presentation.view.offline.OfflineScreen
 import com.example.cloudyapp.utilites.WeatherState
 
 @Composable
@@ -41,6 +45,14 @@ fun HomeScreen(modifier: Modifier = Modifier) {
     val repo = RemoteWeatherRepo(RemoteDataSource())
     val factory = HomeViewModel.HomeViewModelFactory(repo,localCont)
     val viewModel: HomeViewModel = viewModel(factory = factory)
+
+    val networkMonitor = remember { NetworkMonitor(localCont) }
+    val isConnected by networkMonitor.observeAsState(initial = true)
+
+    if (!isConnected) {
+        OfflineScreen()
+        return
+    }
 
     val getUnit = LocalPrefsData.getTemperature(localCont)
 

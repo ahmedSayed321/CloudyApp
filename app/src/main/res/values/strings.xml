@@ -41,6 +41,21 @@
     <string name="search_for_city">Search for city...</string>
     <string name="gps">GPS</string>
     <string name="map">Map</string>
+    <string name="alert_type">Alert Type</string>
+    <string name="notifications">Notifications</string>
+    <string name="alarm_sound">Alarm Sounds</string>
+    <string name="start_time">Start time</string>
+    <string name="end_time">End time</string>
+    <string name="no_alerts_yet">No alerts yet.</string>
+    <string name="add">Add</string>
+    <string name="to">To:</string>
+    <string name="from">From:</string>
+    <string name="cloudy">Cloudy</string>
+    <string name="foreCasts">ForeCasts</string>
+    <string name="you_are_offline">You are offline:</string>
+    <string name="please_check_your_network">Please check your network</string>
+    <string name="add_weather_alert">Add Weather Alert</string>
+
 
 
 
