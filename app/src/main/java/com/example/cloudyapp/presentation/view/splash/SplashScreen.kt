@@ -1,23 +1,30 @@
 package com.example.cloudyapp.presentation.view.splash
-import com.airbnb.lottie.compose.*
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.animateLottieCompositionAsState
+import com.airbnb.lottie.compose.rememberLottieComposition
 import com.example.cloudyapp.R
 import com.example.cloudyapp.ui.theme.CloudyAppTheme
 import com.example.cloudyapp.ui.theme.DarkYellow
@@ -65,7 +72,7 @@ fun SplashScreen(modifier: Modifier = Modifier,onNavigateToHome: () -> Unit = {}
         Spacer(modifier = Modifier.height(24.dp))
 
         Text(
-            text = "Cloudy",
+            text = stringResource(R.string.cloudy),
             fontSize = 55.sp,
             fontFamily = Poppins,
             fontWeight = FontWeight.ExtraBold,
@@ -73,7 +80,7 @@ fun SplashScreen(modifier: Modifier = Modifier,onNavigateToHome: () -> Unit = {}
         )
 
         Text(
-            text = "ForeCasts",
+            text = stringResource(R.string.foreCasts),
             fontSize = 55.sp,
             fontFamily = Poppins,
             fontWeight = FontWeight.ExtraLight,

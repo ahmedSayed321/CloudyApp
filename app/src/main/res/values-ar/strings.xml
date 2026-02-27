@@ -41,4 +41,19 @@
     <string name="search_for_city">ابحث عن مدينه ...</string>
     <string name="gps">نظام تحديد الموقع (GPS)</string>
     <string name="map">الخريطة</string>
+    <string name="start_time">وقت البدء</string>
+    <string name="end_time">وقت الانتهاء</string>
+    <string name="alert_type">نوع التنبيه</string>
+    <string name="notifications">اشعارات</string>
+    <string name="alarm_sound">تنبيهات</string>
+    <string name="no_alerts_yet">لا يوجد اشعارات حتي الان</string>
+    <string name="add">اضافة</string>
+    <string name="to">من:</string>
+    <string name="from">الي:</string>
+    <string name="cloudy">سحابة</string>
+    <string name="foreCasts">الطقس</string>
+    <string name="you_are_offline">لقد فقدت الاتصال بالانترنت</string>
+    <string name="please_check_your_network">الرجاء متابعه الاتصال بالانترنت و اعاده المحاولة</string>
+    <string name="add_weather_alert">اضافه تنبيهات الطقس</string>
+
 </resources>

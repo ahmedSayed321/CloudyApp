@@ -17,11 +17,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.runtime.livedata.observeAsState
+import com.example.cloudyapp.utilites.NetworkMonitor
+import com.example.cloudyapp.presentation.view.offline.OfflineScreen
+import com.example.cloudyapp.R
 import com.example.cloudyapp.data.data_source.local_data_source.LocalDataSource
 import com.example.cloudyapp.data.db.DatabaseProvider
 import com.example.cloudyapp.data.model.AlertEntity
@@ -47,6 +52,14 @@ fun AlertsScreen(modifier: Modifier = Modifier) {
         )
     )
 
+    val networkMonitor = remember { NetworkMonitor(context) }
+    val isConnected by networkMonitor.observeAsState(initial = true)
+
+    if (!isConnected) {
+        OfflineScreen()
+        return
+    }
+
     val alerts by viewModel.alerts.collectAsStateWithLifecycle()
     var showDialog by remember { mutableStateOf(false) }
 
@@ -64,16 +77,10 @@ fun AlertsScreen(modifier: Modifier = Modifier) {
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            text = "No alerts yet.",
+                            text = stringResource(R.string.no_alerts_yet),
                             color = Color.White,
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Medium
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = "Tap + to add one.",
-                            color = Color.White.copy(alpha = 0.6f),
-                            fontSize = 14.sp
                         )
                     }
                 }
@@ -95,7 +102,6 @@ fun AlertsScreen(modifier: Modifier = Modifier) {
             }
         }
 
-        // FAB — same style as FavoriteScreen
         FloatingActionButton(
             onClick = { showDialog = true },
             containerColor = Color.White,
@@ -113,7 +119,7 @@ fun AlertsScreen(modifier: Modifier = Modifier) {
         }
     }
 
-    // Dialog لإضافة Alert جديد
+
     if (showDialog) {
         AddAlertDialog(
             onDismiss = { showDialog = false },
@@ -125,9 +131,7 @@ fun AlertsScreen(modifier: Modifier = Modifier) {
     }
 }
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// Alert Card
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 @Composable
 fun AlertItem(
     alert: AlertEntity,
@@ -152,19 +156,19 @@ fun AlertItem(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = if (alert.type == AlertWorker.TYPE_ALARM) "🔔 Alarm Sound" else "📳 Notification",
+                    text = if (alert.type == AlertWorker.TYPE_ALARM) "🔔 ${stringResource(R.string.alarm_sound)}" else "📳 ${stringResource(R.string.notifications)}",
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.titleMedium,
                     color = Color.White
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "From: ${sdf.format(Date(alert.startTime))}",
+                    text = "${stringResource(R.string.from)} ${sdf.format(Date(alert.startTime))}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.White.copy(alpha = 0.7f)
                 )
                 Text(
-                    text = "To:     ${sdf.format(Date(alert.endTime))}",
+                    text = "${stringResource(R.string.to)} ${sdf.format(Date(alert.endTime))}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.White.copy(alpha = 0.7f)
                 )
@@ -180,9 +184,6 @@ fun AlertItem(
     }
 }
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// Add Alert Dialog
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 @Composable
 fun AddAlertDialog(
     onDismiss: () -> Unit,
@@ -203,12 +204,12 @@ fun AddAlertDialog(
         containerColor = Color(0xFF1E2A5E),
         titleContentColor = Color.White,
         textContentColor = Color.White.copy(alpha = 0.8f),
-        title = { Text("Add Weather Alert") },
+        title = { Text(stringResource(R.string.add_weather_alert)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
 
-                // --- Start Time ---
-                Text("Start Time", fontWeight = FontWeight.SemiBold, color = Color.White)
+
+                Text(stringResource(R.string.start_time), fontWeight = FontWeight.SemiBold, color = Color.White)
                 OutlinedButton(
                     onClick = {
                         pickDateTime(context, startCalendar) { startCalendar = it }
@@ -221,8 +222,8 @@ fun AddAlertDialog(
                     Text(sdf.format(startCalendar.time))
                 }
 
-                // --- End Time ---
-                Text("End Time", fontWeight = FontWeight.SemiBold, color = Color.White)
+
+                Text(stringResource(R.string.end_time), fontWeight = FontWeight.SemiBold, color = Color.White)
                 OutlinedButton(
                     onClick = {
                         pickDateTime(context, endCalendar) { endCalendar = it }
@@ -235,8 +236,7 @@ fun AddAlertDialog(
                     Text(sdf.format(endCalendar.time))
                 }
 
-                // --- Alert Type ---
-                Text("Alert Type", fontWeight = FontWeight.SemiBold, color = Color.White)
+                Text(stringResource(R.string.alert_type), fontWeight = FontWeight.SemiBold, color = Color.White)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(
                         selected = selectedType == AlertWorker.TYPE_NOTIFICATION,
@@ -246,7 +246,7 @@ fun AddAlertDialog(
                             unselectedColor = Color.White.copy(alpha = 0.6f)
                         )
                     )
-                    Text("Notification", color = Color.White)
+                    Text(stringResource(R.string.notifications), color = Color.White)
                     Spacer(modifier = Modifier.width(16.dp))
                     RadioButton(
                         selected = selectedType == AlertWorker.TYPE_ALARM,
@@ -256,7 +256,7 @@ fun AddAlertDialog(
                             unselectedColor = Color.White.copy(alpha = 0.6f)
                         )
                     )
-                    Text("Alarm Sound", color = Color.White)
+                    Text(stringResource(R.string.alarm_sound), color = Color.White)
                 }
             }
         },
@@ -271,7 +271,7 @@ fun AddAlertDialog(
                 },
                 colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFF00C2FF))
             ) {
-                Text("Add")
+                Text(stringResource(R.string.add))
             }
         },
         dismissButton = {
@@ -279,7 +279,7 @@ fun AddAlertDialog(
                 onClick = onDismiss,
                 colors = ButtonDefaults.textButtonColors(contentColor = Color.White)
             ) {
-                Text("Cancel")
+                Text(stringResource(R.string.cancel))
             }
         }
     )

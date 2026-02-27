@@ -88,7 +88,7 @@
 //}
 
 
-package com.example.cloudyapp.presentation.view_model.home
+package com.example.cloudyapp.presentation.view_model.favourite
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -97,6 +97,8 @@ import com.example.cloudyapp.data.model.FavoritePlace
 import com.example.cloudyapp.data.model.WeatherResponse
 import com.example.cloudyapp.data.repo.LocalWeatherRepo
 import com.example.cloudyapp.data.repo.RemoteWeatherRepo
+import com.example.cloudyapp.presentation.view_model.home.FavoritesUiState
+import com.example.cloudyapp.presentation.view_model.home.WeatherDetailUiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch

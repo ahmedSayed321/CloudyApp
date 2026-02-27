@@ -1,11 +1,11 @@
-package com.example.cloudyapp.ui.settings
+package com.example.cloudyapp.presentation.view_model.settings
 
 import android.app.Application
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.lifecycle.AndroidViewModel
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
 import androidx.core.os.LocaleListCompat
+import androidx.lifecycle.AndroidViewModel
 import com.example.cloudyapp.data.data_source.local_data_source.LocalDataSource
 import com.example.cloudyapp.data.db.DatabaseProvider
 import com.example.cloudyapp.data.repo.LocalWeatherRepo
@@ -13,8 +13,12 @@ import com.example.cloudyapp.data.repo.LocalWeatherRepo
 class SettingsViewModel(application: Application)
     : AndroidViewModel(application) {
 
-    private val repo = LocalWeatherRepo(application, LocalDataSource(DatabaseProvider.getDatabase(context = application).favoriteLocationDao(),
-        DatabaseProvider.getDatabase(context = application).alertDao()))
+    private val repo = LocalWeatherRepo(
+        application, LocalDataSource(
+            DatabaseProvider.getDatabase(context = application).favoriteLocationDao(),
+            DatabaseProvider.getDatabase(context = application).alertDao()
+        )
+    )
 
     private val _language = mutableStateOf(repo.getLanguage())
     val language: State<String> = _language
