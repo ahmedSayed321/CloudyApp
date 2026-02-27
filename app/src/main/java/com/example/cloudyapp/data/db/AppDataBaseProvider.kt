@@ -5,17 +5,22 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import com.example.cloudyapp.data.model.AlertEntity
 import com.example.cloudyapp.data.model.FavoritePlace
 import com.example.cloudyapp.data.model.WeatherTypeConverters
 
 @Database(
-    entities = [FavoritePlace::class],
-    version = 5,
+    entities = [
+        FavoritePlace::class,
+        AlertEntity::class
+    ],
+    version = 6,
     exportSchema = false
 )
-@TypeConverters( WeatherTypeConverters::class)
+@TypeConverters(WeatherTypeConverters::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun favoriteLocationDao(): FavoriteDao
+    abstract fun alertDao(): AlertDao
 }
 
 object DatabaseProvider {
@@ -28,7 +33,8 @@ object DatabaseProvider {
                 context.applicationContext,
                 AppDatabase::class.java,
                 "app_database"
-            ).build()
+            ).fallbackToDestructiveMigration()
+             .build()
             INSTANCE = instance
             instance
         }
