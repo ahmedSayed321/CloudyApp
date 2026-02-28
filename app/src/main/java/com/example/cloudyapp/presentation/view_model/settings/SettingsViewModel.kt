@@ -8,7 +8,7 @@ import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.AndroidViewModel
 import com.example.cloudyapp.data.data_source.local_data_source.LocalDataSource
 import com.example.cloudyapp.data.db.DatabaseProvider
-import com.example.cloudyapp.data.repo.LocalWeatherRepo
+import com.example.cloudyapp.data.repo.local.LocalWeatherRepo
 
 class SettingsViewModel(application: Application)
     : AndroidViewModel(application) {

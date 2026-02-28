@@ -6,28 +6,29 @@ import com.example.cloudyapp.data.model.AlertEntity
 import com.example.cloudyapp.data.model.FavoritePlace
 import kotlinx.coroutines.flow.Flow
 
-    class LocalDataSource(private val favoriteLocationDao: FavoriteDao,private val alertDao: AlertDao) {
+    class LocalDataSource(private val favoriteLocationDao: FavoriteDao,private val alertDao: AlertDao) :
+        ILocalDataSource {
 
         //Fav Places Room Database
-        suspend fun insertFavoriteLocation(location: FavoritePlace) =
+       override suspend fun insertFavoriteLocation(location: FavoritePlace) =
             favoriteLocationDao.insert(location)
 
 
-        suspend fun deleteFavoriteLocation(location: FavoritePlace) =
+        override suspend fun deleteFavoriteLocation(location: FavoritePlace) =
             favoriteLocationDao.delete(location)
 
 
-        fun getAllFavorites(): Flow<List<FavoritePlace>> = favoriteLocationDao.getAllFavorites()
+        override fun getAllFavorites(): Flow<List<FavoritePlace>> = favoriteLocationDao.getAllFavorites()
 
 
 
         //Alerts Room Database
-        fun getAllAlerts(): Flow<List<AlertEntity>> = alertDao.getAllAlerts()
+        override fun getAllAlerts(): Flow<List<AlertEntity>> = alertDao.getAllAlerts()
 
-        suspend fun insertAlert(alert: AlertEntity): Long = alertDao.insertAlert(alert)
+        override suspend fun insertAlert(alert: AlertEntity): Long = alertDao.insertAlert(alert)
 
-        suspend fun deleteAlert(alert: AlertEntity) = alertDao.deleteAlert(alert)
+        override suspend fun deleteAlert(alert: AlertEntity) = alertDao.deleteAlert(alert)
 
-        suspend fun updateWorkerId(id: Int, workerId: String) =
+        override suspend fun updateWorkerId(id: Int, workerId: String) =
             alertDao.updateWorkerId(id, workerId)
     }

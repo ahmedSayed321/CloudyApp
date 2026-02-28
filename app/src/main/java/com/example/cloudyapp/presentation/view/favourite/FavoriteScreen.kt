@@ -29,8 +29,8 @@ import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
 import com.bumptech.glide.integration.compose.GlideImage
 import com.example.cloudyapp.R
 import com.example.cloudyapp.data.model.FavoritePlace
-import com.example.cloudyapp.data.repo.LocalWeatherRepo
-import com.example.cloudyapp.data.repo.RemoteWeatherRepo
+import com.example.cloudyapp.data.repo.local.LocalWeatherRepo
+import com.example.cloudyapp.data.repo.remote.RemoteWeatherRepo
 import com.example.cloudyapp.presentation.view.home.formatNumberToArabic
 import com.example.cloudyapp.presentation.view.home.formatTimeFromTimestamp
 import com.example.cloudyapp.presentation.view_model.favourite.FavoriteViewModel

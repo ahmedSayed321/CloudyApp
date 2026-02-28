@@ -5,8 +5,8 @@
 //import androidx.lifecycle.viewModelScope
 //import com.example.cloudyapp.data.model.FavoritePlace
 //import com.example.cloudyapp.data.model.WeatherResponse
-//import com.example.cloudyapp.data.repo.LocalWeatherRepo
-//import com.example.cloudyapp.data.repo.RemoteWeatherRepo
+//import com.example.cloudyapp.data.repo.local.LocalWeatherRepo
+//import com.example.cloudyapp.data.repo.remote.RemoteWeatherRepo
 //import kotlinx.coroutines.flow.MutableStateFlow
 //import kotlinx.coroutines.flow.StateFlow
 //import kotlinx.coroutines.flow.SharingStarted
@@ -95,8 +95,8 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.cloudyapp.data.model.FavoritePlace
 import com.example.cloudyapp.data.model.WeatherResponse
-import com.example.cloudyapp.data.repo.LocalWeatherRepo
-import com.example.cloudyapp.data.repo.RemoteWeatherRepo
+import com.example.cloudyapp.data.repo.local.LocalWeatherRepo
+import com.example.cloudyapp.data.repo.remote.RemoteWeatherRepo
 import com.example.cloudyapp.presentation.view_model.home.FavoritesUiState
 import com.example.cloudyapp.presentation.view_model.home.WeatherDetailUiState
 import kotlinx.coroutines.flow.MutableStateFlow

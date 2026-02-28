@@ -12,8 +12,8 @@ import com.example.cloudyapp.data.model.DailyForecastResponse
 import com.example.cloudyapp.utilites.WeatherState
 import com.example.cloudyapp.data.model.HourlyForecastResponse
 import com.example.cloudyapp.data.model.WeatherResponse
-import com.example.cloudyapp.data.repo.LocalWeatherRepo
-import com.example.cloudyapp.data.repo.RemoteWeatherRepo
+import com.example.cloudyapp.data.repo.local.LocalWeatherRepo
+import com.example.cloudyapp.data.repo.remote.RemoteWeatherRepo
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -45,16 +45,11 @@ class HomeViewModel(private val remoteWeatherRepo: RemoteWeatherRepo,context: Co
 
         viewModelScope.launch{
 
-
                 _weatherState.value = WeatherState.Loading
 
                 try {
                     _weatherState.value = WeatherState.Loading
                     val response = remoteWeatherRepo.getCurrentWeather(lat,lon, lang = language, units = units)
-
-                    if (lat != null && lon != null) {
-
-                    }
 
                     if (response.isSuccessful) {
                         response.body()?.let {

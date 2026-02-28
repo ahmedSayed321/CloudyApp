@@ -30,8 +30,8 @@ import com.example.cloudyapp.data.data_source.local_data_source.LocalDataSource
 import com.example.cloudyapp.data.data_source.pref.LocalPrefsData
 import com.example.cloudyapp.data.data_source.remote_data_source.RemoteDataSource
 import com.example.cloudyapp.data.db.DatabaseProvider
-import com.example.cloudyapp.data.repo.LocalWeatherRepo
-import com.example.cloudyapp.data.repo.RemoteWeatherRepo
+import com.example.cloudyapp.data.repo.local.LocalWeatherRepo
+import com.example.cloudyapp.data.repo.remote.RemoteWeatherRepo
 import com.example.cloudyapp.presentation.map.MapScreen
 import com.example.cloudyapp.presentation.map.fetchCurrentLocation
 import com.example.cloudyapp.presentation.view.favourite.FavouriteScreen
