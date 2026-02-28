@@ -11,5 +11,4 @@ data class FavoritePlace(
     val lat: Double,
     val lon: Double,
     val weatherResponse: WeatherResponse,
-
 )

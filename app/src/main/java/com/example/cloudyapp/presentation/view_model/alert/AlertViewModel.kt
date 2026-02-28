@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.cloudyapp.data.model.AlertEntity
-import com.example.cloudyapp.data.repo.LocalWeatherRepo
+import com.example.cloudyapp.data.repo.local.LocalWeatherRepo
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn

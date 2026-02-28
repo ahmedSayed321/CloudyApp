@@ -32,7 +32,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.cloudyapp.R
 import com.example.cloudyapp.data.data_source.pref.LocalPrefsData
 import com.example.cloudyapp.data.data_source.remote_data_source.RemoteDataSource
-import com.example.cloudyapp.data.repo.RemoteWeatherRepo
+import com.example.cloudyapp.data.repo.remote.RemoteWeatherRepo
 import com.example.cloudyapp.presentation.view_model.home.HomeViewModel
 import com.example.cloudyapp.utilites.AnimatedBackground
 import com.example.cloudyapp.utilites.NetworkMonitor

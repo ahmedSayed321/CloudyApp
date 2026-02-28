@@ -30,7 +30,7 @@ import com.example.cloudyapp.R
 import com.example.cloudyapp.data.data_source.local_data_source.LocalDataSource
 import com.example.cloudyapp.data.db.DatabaseProvider
 import com.example.cloudyapp.data.model.AlertEntity
-import com.example.cloudyapp.data.repo.LocalWeatherRepo
+import com.example.cloudyapp.data.repo.local.LocalWeatherRepo
 import com.example.cloudyapp.utilites.AnimatedBackground
 import com.example.cloudyapp.worker.AlertWorker
 import java.text.SimpleDateFormat

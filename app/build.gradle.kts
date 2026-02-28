@@ -43,6 +43,14 @@ android {
     buildFeatures {
         compose = true
     }
+
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += "META-INF/LICENSE.md"
+            excludes += "META-INF/LICENSE-notice.md"
+        }
+    }
 }
 
 dependencies {
@@ -105,5 +113,15 @@ dependencies {
     //Worker
     implementation("androidx.work:work-runtime-ktx:2.9.0")
 
+    //Testing
+    testImplementation ("org.mockito:mockito-core:5.+")
+    testImplementation ("org.mockito.kotlin:mockito-kotlin:5.+")
+    testImplementation ("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
+    testImplementation ("io.mockk:mockk:1.13.8")
+
+    androidTestImplementation("io.mockk:mockk-android:1.13.10")
+    testImplementation("junit:junit:4.13.2")
+    androidTestImplementation("androidx.test.ext:junit:1.1.5")
+    androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")
 
 }
