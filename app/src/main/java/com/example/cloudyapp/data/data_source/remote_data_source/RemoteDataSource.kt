@@ -12,12 +12,12 @@ class RemoteDataSource : IRemoteDataSource {
         return RetrofitHelper.retrofitService.getCurrentWeather(lat,lon, lang = lang, units = units)
     }
 
-    override suspend fun getCurrentHourlyWeather(q: String,lang: String,units: String): Response<HourlyForecastResponse>{
-        return RetrofitHelper.retrofitService.getHourlyWeather(country = q, lang = lang, units = units)
+    override suspend fun getCurrentHourlyWeather(lat: Double,lon: Double,lang: String,units: String): Response<HourlyForecastResponse>{
+        return RetrofitHelper.retrofitService.getHourlyWeather(lon = lon, lat = lat, lang = lang, units = units)
     }
 
-    override suspend fun getCurrentDailyWeather(q: String,lang: String,units: String): Response<DailyForecastResponse>{
-        return RetrofitHelper.retrofitService.getDailyWeather(country = q, lang = lang,units = units)
+    override suspend fun getCurrentDailyWeather(lat: Double,lon: Double,lang: String,units: String): Response<DailyForecastResponse>{
+        return RetrofitHelper.retrofitService.getDailyWeather(lon = lon, lat = lat, lang = lang, units = units)
     }
 
 

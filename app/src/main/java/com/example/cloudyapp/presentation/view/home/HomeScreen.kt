@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.cloudyapp.R
 import com.example.cloudyapp.data.data_source.pref.LocalPrefsData
@@ -56,9 +57,9 @@ fun HomeScreen(modifier: Modifier = Modifier) {
 
     val getUnit = LocalPrefsData.getTemperature(localCont)
 
-    val weatherState by viewModel.weatherState.collectAsState()
-    val hourlyState by viewModel.hourlyState.collectAsState()
-    val dailyState by viewModel.dailyState.collectAsState()
+    val weatherState by viewModel.weatherState.collectAsStateWithLifecycle()
+    val hourlyState by viewModel.hourlyState.collectAsStateWithLifecycle()
+    val dailyState by viewModel.dailyState.collectAsStateWithLifecycle()
 
      val lat = LocalPrefsData.getLat(localCont)
      val lon = LocalPrefsData.getLon(localCont)
@@ -67,6 +68,8 @@ fun HomeScreen(modifier: Modifier = Modifier) {
     LaunchedEffect(Unit) {
         if (lat != null && lon != null) {
             viewModel.getCurrentWeather(lat, lon)
+            viewModel.getHourlyWeather(lat, lon)
+            viewModel.getDailyWeather(lat, lon)
         }else{
          viewModel.getCurrentWeather(30.599405, 31.489460)
         }

@@ -15,13 +15,15 @@ interface IRemoteWeatherRepo {
     ): Response<WeatherResponse>
 
     suspend fun getCurrentHourlyWeather(
-        q: String,
+        lat: Double,
+        lon: Double,
         lang: String,
         units: String
     ): Response<HourlyForecastResponse>
 
     suspend fun getCurrentDailyWeather(
-        q: String,
+        lat: Double,
+        lon: Double,
         lang: String,
         units: String
     ): Response<DailyForecastResponse>

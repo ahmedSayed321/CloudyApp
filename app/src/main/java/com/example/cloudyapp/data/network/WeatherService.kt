@@ -24,7 +24,8 @@ interface WeatherService {
     suspend fun getHourlyWeather(
         @Query("appid") appid: String = KEY_,
         @Query("lang") lang: String,
-        @Query("q") country: String ,
+        @Query("lon") lon: Double ,
+        @Query("lat") lat: Double ,
         @Query("units") units: String,
         @Query("cnt") cnt: Int = 24,
         ): Response<HourlyForecastResponse>
@@ -33,7 +34,8 @@ interface WeatherService {
     suspend fun getDailyWeather(
         @Query("appid") appid: String = KEY_,
         @Query("lang") lang: String ,
-        @Query("q") country: String ,
+        @Query("lon") lon: Double ,
+        @Query("lat") lat: Double ,
         @Query("units") units: String,
         @Query("cnt") cnt: Int = 7,
         ): Response<DailyForecastResponse>
