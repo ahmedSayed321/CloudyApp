@@ -14,12 +14,12 @@ class RemoteWeatherRepo(private val remoteDataSource: IRemoteDataSource) : IRemo
         return remoteDataSource.getCurrentWeather(lat,lon, lang = lang, units = units)
     }
 
-    override suspend fun getCurrentHourlyWeather(q: String,lang: String,units: String): Response<HourlyForecastResponse> {
-        return remoteDataSource.getCurrentHourlyWeather(q = q,lang= lang ,units = units)
+    override suspend fun getCurrentHourlyWeather(lat: Double,lon: Double,lang: String,units: String): Response<HourlyForecastResponse> {
+        return remoteDataSource.getCurrentHourlyWeather(lat,lon, lang = lang, units = units)
     }
 
-    override suspend fun getCurrentDailyWeather(q: String,lang: String,units: String): Response<DailyForecastResponse> {
-        return remoteDataSource.getCurrentDailyWeather(q = q, lang = lang, units = units)
+    override suspend fun getCurrentDailyWeather(lat: Double,lon: Double,lang: String,units: String): Response<DailyForecastResponse> {
+        return remoteDataSource.getCurrentDailyWeather(lat,lon, lang = lang, units = units)
     }
 
 

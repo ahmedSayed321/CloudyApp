@@ -13,13 +13,14 @@ import com.example.cloudyapp.utilites.WeatherState
 import com.example.cloudyapp.data.model.HourlyForecastResponse
 import com.example.cloudyapp.data.model.WeatherResponse
 import com.example.cloudyapp.data.repo.local.LocalWeatherRepo
+import com.example.cloudyapp.data.repo.remote.IRemoteWeatherRepo
 import com.example.cloudyapp.data.repo.remote.RemoteWeatherRepo
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class HomeViewModel(private val remoteWeatherRepo: RemoteWeatherRepo,context: Context) : ViewModel(){
+class HomeViewModel(private val remoteWeatherRepo: IRemoteWeatherRepo, context: Context) : ViewModel(){
 
 
 
@@ -65,20 +66,17 @@ class HomeViewModel(private val remoteWeatherRepo: RemoteWeatherRepo,context: Co
                     _weatherState.value = WeatherState.Error(e.message.toString())
 
                 }
+    }
 
 
+}
+    fun getHourlyWeather(lat: Double,lon: Double){
 
+        viewModelScope.launch {
+            _hourlyState.value = WeatherState.Loading
 
-            val cityName = when(val state = _weatherState.value) {
-                is WeatherState.Success -> state.data.name
-                else -> return@launch
-            }
-
-
-                _hourlyState.value = WeatherState.Loading
-
-                val hourlyResponse = remoteWeatherRepo.getCurrentHourlyWeather(cityName, lang = language, units = units)
-
+            try {
+                val hourlyResponse = remoteWeatherRepo.getCurrentHourlyWeather(lat = lat, lon = lon, lang = language, units = units)
                 if (hourlyResponse.isSuccessful){
                     val data = hourlyResponse.body()
                     if(data != null) {
@@ -87,12 +85,21 @@ class HomeViewModel(private val remoteWeatherRepo: RemoteWeatherRepo,context: Co
                 }else{
                     _hourlyState.value = WeatherState.Error(hourlyResponse.code().toString())
                 }
+            }catch (e: Exception){
+                _hourlyState.value = WeatherState.Error(e.message.toString())
+            }
 
+        }
 
+    }
 
-                _dailyState.value = WeatherState.Loading
+    fun getDailyWeather(lat: Double,lon: Double){
 
-                val dailyResponse = remoteWeatherRepo.getCurrentDailyWeather(cityName, lang = language, units = units)
+        viewModelScope.launch {
+            _dailyState.value = WeatherState.Loading
+
+            try {
+                val dailyResponse = remoteWeatherRepo.getCurrentDailyWeather(lat = lat , lon = lon, lang = language, units = units)
 
                 Log.i("HomeViewModel", "getCurrentWeather: " + dailyResponse.body())
                 if (dailyResponse.isSuccessful){
@@ -106,14 +113,15 @@ class HomeViewModel(private val remoteWeatherRepo: RemoteWeatherRepo,context: Co
 
                 }
 
-
-
-
+            } catch (e: Exception) {
+                _dailyState.value = WeatherState.Error(e.message.toString())
+            }
+        }
 
     }
 
 
-}
+
 
 class HomeViewModelFactory(
     private val repo: RemoteWeatherRepo,

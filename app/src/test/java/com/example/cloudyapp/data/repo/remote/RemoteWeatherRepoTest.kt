@@ -50,16 +50,17 @@ class RemoteWeatherRepoTest {
     fun getHourlyWeather_returnsSuccessResponse_whenApiCallIsSuccessful() = runTest {
         //Given
         val fakeResponse = mockk<Response<HourlyForecastResponse>>()
-        val q = "Cairo"
+        val lat = 30.0
+        val lon = 31.0
         val lang = "en"
         val units = "metric"
 
         //When
         coEvery {
-            fakeDataSource.getCurrentHourlyWeather(q, lang, units)
+            fakeDataSource.getCurrentHourlyWeather( lat,lon, lang, units)
         } returns fakeResponse
 
-        val response = repo.getCurrentHourlyWeather(q, lang, units)
+        val response = repo.getCurrentHourlyWeather(lat , lon, lang, units)
 
         //Then
         Assert.assertEquals(response, fakeResponse)
@@ -70,16 +71,17 @@ class RemoteWeatherRepoTest {
         //Given
         val fakeResponse = mockk<Response<DailyForecastResponse>>()
 
-        val q = "Cairo"
+        val lat = 30.0
+        val lon = 31.0
         val lang = "en"
         val units = "metric"
 
         //When
         coEvery {
-            fakeDataSource.getCurrentDailyWeather(q, lang, units)
+            fakeDataSource.getCurrentDailyWeather(lat , lon, lang, units)
         } returns fakeResponse
 
-        val response = repo.getCurrentDailyWeather(q, lang, units)
+        val response = repo.getCurrentDailyWeather(lat , lon, lang, units)
 
         //Then
         Assert.assertEquals(response, fakeResponse)

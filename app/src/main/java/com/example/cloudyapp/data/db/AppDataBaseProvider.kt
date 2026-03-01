@@ -14,7 +14,7 @@ import com.example.cloudyapp.data.model.WeatherTypeConverters
         FavoritePlace::class,
         AlertEntity::class
     ],
-    version = 6,
+    version = 7,
     exportSchema = false
 )
 @TypeConverters(WeatherTypeConverters::class)
