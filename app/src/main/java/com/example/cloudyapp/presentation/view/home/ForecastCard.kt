@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
@@ -35,8 +36,8 @@ fun ForecastCard(
 
     Card(
         modifier = modifier
-            .width(85.dp)
-            .height(140.dp),
+            .width(110.dp)
+            .height(160.dp),
         shape = RoundedCornerShape(40.dp),
         colors = CardDefaults.cardColors(
             containerColor = if (isSelected)
@@ -67,6 +68,8 @@ fun ForecastCard(
                 text = wind,
                 color = Color.White,
                 fontSize = 10.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 fontWeight = FontWeight.Normal
             )
             Text(

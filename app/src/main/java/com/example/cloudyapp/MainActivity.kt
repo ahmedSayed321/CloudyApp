@@ -9,6 +9,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -19,6 +20,7 @@ import com.example.cloudyapp.presentation.navigation.AppNavHost
 import com.example.cloudyapp.presentation.navigation.BottomNavigationBar
 import com.example.cloudyapp.presentation.navigation.RouteScreen
 import com.example.cloudyapp.ui.theme.CloudyAppTheme
+import com.example.cloudyapp.utilites.AnimatedBackground
 
 class MainActivity : AppCompatActivity() {
 
@@ -33,6 +35,7 @@ class MainActivity : AppCompatActivity() {
                 if (savedLanguage == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr
 
             CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
+                AnimatedBackground(modifier = Modifier.fillMaxSize()) {
                 CloudyAppTheme {
                     val navController = rememberNavController()
                     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -46,6 +49,7 @@ class MainActivity : AppCompatActivity() {
                     )
 
                     Scaffold(
+                        containerColor =  Color.Transparent,
                         modifier = Modifier.fillMaxSize(),
                         bottomBar = {
                             if (currentRoute in bottomBarScreens) {
@@ -58,6 +62,7 @@ class MainActivity : AppCompatActivity() {
                             innerPadding = innerPadding
                         )
                     }
+                }
                 }
             }
         }

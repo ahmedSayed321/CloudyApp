@@ -6,15 +6,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.cloudyapp.data.data_source.local_data_source.LocalDataSource
-import com.example.cloudyapp.data.db.AppDatabase
 import com.example.cloudyapp.data.db.DatabaseProvider
 import com.example.cloudyapp.data.model.DailyForecastResponse
-import com.example.cloudyapp.utilites.WeatherState
 import com.example.cloudyapp.data.model.HourlyForecastResponse
 import com.example.cloudyapp.data.model.WeatherResponse
 import com.example.cloudyapp.data.repo.local.LocalWeatherRepo
 import com.example.cloudyapp.data.repo.remote.IRemoteWeatherRepo
 import com.example.cloudyapp.data.repo.remote.RemoteWeatherRepo
+import com.example.cloudyapp.utilites.WeatherState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

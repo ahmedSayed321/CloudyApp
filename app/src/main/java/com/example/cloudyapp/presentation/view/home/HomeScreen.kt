@@ -15,7 +15,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.remember
@@ -34,10 +33,10 @@ import com.example.cloudyapp.R
 import com.example.cloudyapp.data.data_source.pref.LocalPrefsData
 import com.example.cloudyapp.data.data_source.remote_data_source.RemoteDataSource
 import com.example.cloudyapp.data.repo.remote.RemoteWeatherRepo
+import com.example.cloudyapp.presentation.view.offline.OfflineScreen
 import com.example.cloudyapp.presentation.view_model.home.HomeViewModel
 import com.example.cloudyapp.utilites.AnimatedBackground
 import com.example.cloudyapp.utilites.NetworkMonitor
-import com.example.cloudyapp.presentation.view.offline.OfflineScreen
 import com.example.cloudyapp.utilites.WeatherState
 
 @Composable
@@ -92,10 +91,17 @@ fun HomeScreen(modifier: Modifier = Modifier) {
 
         }
         is WeatherState.Error -> {
-            Text(
-                text = (weatherState as WeatherState.Error).message,
-                color = Color.White
-            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = (weatherState as WeatherState.Error).message,
+                    color = Color.Black
+                )
+            }
+
         }
         is WeatherState.Success -> {
             val weatherData = (weatherState as WeatherState.Success).data
