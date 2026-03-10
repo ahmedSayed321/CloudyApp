@@ -32,7 +32,7 @@ import com.example.cloudyapp.data.db.DatabaseProvider
 import com.example.cloudyapp.data.model.AlertEntity
 import com.example.cloudyapp.data.repo.local.LocalWeatherRepo
 import com.example.cloudyapp.utilites.AnimatedBackground
-import com.example.cloudyapp.worker.AlertWorker
+import com.example.cloudyapp.presentation.worker.AlertWorker
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -192,9 +192,7 @@ fun AddAlertDialog(
     val context = LocalContext.current
 
     var startCalendar by remember { mutableStateOf(Calendar.getInstance()) }
-    var endCalendar by remember {
-        mutableStateOf(Calendar.getInstance().apply { add(Calendar.HOUR, 1) })
-    }
+    var endCalendar by remember { mutableStateOf(Calendar.getInstance().apply { add(Calendar.HOUR, 1) }) }
     var selectedType by remember { mutableStateOf(AlertWorker.TYPE_NOTIFICATION) }
 
     val sdf = remember { SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()) }
@@ -285,9 +283,6 @@ fun AddAlertDialog(
     )
 }
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// Helper - Date + Time Picker
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 private fun pickDateTime(
     context: android.content.Context,
     initial: Calendar,

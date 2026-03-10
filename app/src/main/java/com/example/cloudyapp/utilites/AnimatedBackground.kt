@@ -16,14 +16,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
-private data class SettingSection(
-    val iconRes: Int,
-    val title: String,
-    val options: List<String>,
-    val selectedIndex: Int
-)
-
-
 
 @Composable
 fun AnimatedBackground(modifier: Modifier = Modifier, content: @Composable () -> Unit) {

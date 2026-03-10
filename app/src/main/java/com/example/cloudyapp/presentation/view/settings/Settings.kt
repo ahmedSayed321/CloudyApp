@@ -64,8 +64,6 @@ fun SettingsScreen(modifier: Modifier = Modifier, onMapClick :() -> Unit ) {
         return
     }
 
-
-
     var languageIndex by remember {
         mutableStateOf(if (viewModel.language.value == "ar") 0 else 1)
     }
@@ -127,7 +125,6 @@ fun SettingsScreen(modifier: Modifier = Modifier, onMapClick :() -> Unit ) {
                         if (it == 0){ "metric" }
                         else if(it == 1) {"standard"}
                         else "imperial")
-                     //(context as Activity).recreate()
                 }
             )
 

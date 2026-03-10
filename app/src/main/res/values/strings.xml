@@ -52,7 +52,8 @@
     <string name="from">From:</string>
     <string name="cloudy">Cloudy</string>
     <string name="foreCasts">ForeCasts</string>
-    <string name="you_are_offline">You are offline:</string>
+    <string name="you_are_offline">You are offline</string>
+    <string name="add_to_fav">Add to Favourite</string>
     <string name="please_check_your_network">Please check your network</string>
     <string name="add_weather_alert">Add Weather Alert</string>
 

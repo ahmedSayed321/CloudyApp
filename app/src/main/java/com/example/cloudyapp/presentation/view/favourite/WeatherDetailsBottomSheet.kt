@@ -1,20 +1,37 @@
 package com.example.cloudyapp.presentation.view.favourite
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
 import com.bumptech.glide.integration.compose.GlideImage
+import com.example.cloudyapp.R
 import com.example.cloudyapp.data.model.WeatherResponse
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalGlideComposeApi::class)
@@ -50,7 +67,6 @@ fun WeatherDetailBottomSheet(
                     .padding(horizontal = 24.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Weather Icon
                 if (iconCode.isNotEmpty()) {
                     GlideImage(
                         model = imageUrl,
@@ -61,7 +77,6 @@ fun WeatherDetailBottomSheet(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // City Name
                 Text(
                     text = weather.name,
                     color = Color.White,
@@ -71,7 +86,6 @@ fun WeatherDetailBottomSheet(
 
                 Spacer(modifier = Modifier.height(4.dp))
 
-                // Description
                 Text(
                     text = weather.weather.firstOrNull()?.description?.replaceFirstChar { it.uppercase() }
                         ?: "",
@@ -81,7 +95,6 @@ fun WeatherDetailBottomSheet(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Temperature
                 Text(
                     text = "${weather.main.temp.toInt()}°",
                     color = Color.White,
@@ -91,7 +104,6 @@ fun WeatherDetailBottomSheet(
 
                 Spacer(modifier = Modifier.height(20.dp))
 
-                // Details Card
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
@@ -105,32 +117,27 @@ fun WeatherDetailBottomSheet(
                             .padding(20.dp),
                         horizontalArrangement = Arrangement.SpaceEvenly
                     ) {
-                        // Feels Like
                         WeatherDetailColumn(
-                            label = "Feels Like",
+                            label = stringResource(R.string.feels_like),
                             value = "${weather.main.feelsLike.toInt()}°"
                         )
-                        // Humidity
                         WeatherDetailColumn(
-                            label = "Humidity",
+                            label = stringResource(R.string.humidity),
                             value = "${weather.main.humidity}%"
                         )
-                        // Wind
                         WeatherDetailColumn(
-                            label = "Wind",
-                            value = "${weather.wind.speed} m/s"
+                            label = stringResource(R.string.wind_speed),
+                            value = "${weather.wind.speed} ${stringResource(R.string.metric_measure)}"
                         )
-                        // Pressure
                         WeatherDetailColumn(
-                            label = "Pressure",
-                            value = "${weather.main.pressure} hPa"
+                            label = stringResource(R.string.pressure),
+                            value = "${weather.main.pressure} ${stringResource(R.string.pressure_unit_hpa)}"
                         )
                     }
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                // Add to Favorites Button
                 Button(
                     onClick = onAddToFavorites,
                     modifier = Modifier
@@ -142,7 +149,7 @@ fun WeatherDetailBottomSheet(
                     )
                 ) {
                     Text(
-                        text = "⭐  Add to Favorites",
+                        text = "⭐  ${stringResource(R.string.add_to_fav)}",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color.White

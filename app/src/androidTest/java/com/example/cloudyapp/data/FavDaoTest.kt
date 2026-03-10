@@ -64,9 +64,6 @@ class FavDaoTest {
         assertEquals(favPlace.cityName , result[0].cityName)
 
 
-
-
-
     }
 
     @Test
